@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 54">
+  <rect id="strip-board" x="4" y="2" width="168" height="50" rx="3" fill="#232c33" stroke="#aa9971" stroke-width="1.5"/>
+  <g id="strip-inputs">
+    <g id="pin-DIN" class="svg-pin strip-pin" transform="translate(14, 13)">
+      <circle class="pin-hole" cx="0" cy="0" r="5"/>
+      <text class="pin-label" x="8" y="3" text-anchor="start">DIN</text>
+    </g>
+    <g id="pin-VCC" class="svg-pin strip-pin" transform="translate(14, 27)">
+      <circle class="pin-hole" cx="0" cy="0" r="5"/>
+      <text class="pin-label" x="8" y="3" text-anchor="start">VCC</text>
+    </g>
+    <g id="pin-GND" class="svg-pin strip-pin" transform="translate(14, 41)">
+      <circle class="pin-hole" cx="0" cy="0" r="5"/>
+      <text class="pin-label" x="8" y="3" text-anchor="start">GND</text>
+    </g>
+  </g>
+  <g id="strip-pixels" transform="translate(42, 22)"></g>
+  <g id="strip-outputs" transform="translate(162, 0)">
+    <g id="pin-DOUT" class="svg-pin strip-pin" transform="translate(0, 13)">
+      <circle class="pin-hole" cx="0" cy="0" r="5"/>
+      <text class="pin-label" x="-8" y="3" text-anchor="end">DOUT</text>
+    </g>
+    <g id="pin-V+" class="svg-pin strip-pin" transform="translate(0, 27)">
+      <circle class="pin-hole" cx="0" cy="0" r="5"/>
+      <text class="pin-label" x="-8" y="3" text-anchor="end">VCC</text>
+    </g>
+    <g id="pin-G−" class="svg-pin strip-pin" transform="translate(0, 41)">
+      <circle class="pin-hole" cx="0" cy="0" r="5"/>
+      <text class="pin-label" x="-8" y="3" text-anchor="end">GND</text>
+    </g>
+  </g>
+  <text class="component-name" x="88" y="13" data-width="80" text-anchor="middle"></text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 92">
+  <defs>
+    <radialGradient id="led-dome-grad" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="45%" stop-color="var(--led-color, #e0473c)" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="var(--led-color, #b3281e)" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <!-- Patillas metálicas -->
+  <path d="M 28 50 L 28 60 L 22 65 L 22 74" fill="none" stroke="#9aa6b2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 42 50 L 42 62 L 48 65 L 48 74" fill="none" stroke="#85929e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Halo al encenderse -->
+  <circle id="led-glow" class="led-glow" cx="35" cy="28" r="24" fill="var(--led-color, #ffb52e)" opacity="0"/>
+  <!-- Cúpula del LED -->
+  <path id="led-body" class="led-body" d="M 21 44 L 21 26 A 14 14 0 0 1 49 26 L 49 44 Z" fill="url(#led-dome-grad)" stroke="#00000026" stroke-width="1.5"/>
+  <!-- Base/collar del LED -->
+  <rect x="18" y="43" width="34" height="7" rx="2" fill="var(--led-color, #d94136)" stroke="#00000033" stroke-width="1.2"/>
+  <!-- Brillo especular -->
+  <path d="M 26 24 A 9 9 0 0 1 34 16" fill="none" stroke="#ffffffaa" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Pines de conexión -->
+  <g id="pin-SIG" class="svg-pin" transform="translate(22, 76)">
+    <circle class="pin-hole" cx="0" cy="0" r="6"/>
+    <text class="pin-label" x="0" y="13" text-anchor="middle">SIG</text>
+  </g>
+  <g id="pin-GND" class="svg-pin" transform="translate(48, 76)">
+    <circle class="pin-hole" cx="0" cy="0" r="6"/>
+    <text class="pin-label" x="0" y="13" text-anchor="middle">GND</text>
+  </g>
+  <text class="component-name" x="35" y="39" data-width="26" text-anchor="middle"></text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84">
+  <g id="button-hit" class="button-hit" style="cursor:pointer">
+    <rect x="7" y="18" width="6" height="8" rx="1" fill="#a0a9b0"/>
+    <rect x="7" y="32" width="6" height="8" rx="1" fill="#a0a9b0"/>
+    <rect x="71" y="18" width="6" height="8" rx="1" fill="#a0a9b0"/>
+    <rect x="71" y="32" width="6" height="8" rx="1" fill="#a0a9b0"/>
+    <rect x="11" y="4" width="62" height="50" rx="5" fill="#272e33" stroke="#464d54" stroke-width="5"/>
+    <g id="button-cap" class="button-cap">
+      <circle cx="42" cy="29" r="16" fill="var(--button, #de4855)" stroke="#ffffff44" stroke-width="3"/>
+      <ellipse cx="42" cy="23" rx="9" ry="4.5" fill="#ffffff33"/>
+      <text id="button-key-label" class="button-key-label" x="42" y="33" text-anchor="middle"></text>
+    </g>
+  </g>
+  <g id="pin-SIG" class="svg-pin" transform="translate(26, 68)">
+    <circle class="pin-hole" cx="0" cy="0" r="6"/>
+    <text class="pin-label" x="0" y="13" text-anchor="middle">SIG</text>
+  </g>
+  <g id="pin-GND" class="svg-pin" transform="translate(58, 68)">
+    <circle class="pin-hole" cx="0" cy="0" r="6"/>
+    <text class="pin-label" x="0" y="13" text-anchor="middle">GND</text>
+  </g>
+  <text class="component-name" x="42" y="51" data-width="55" text-anchor="middle"></text>
+</svg>

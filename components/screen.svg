@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 108">
+  <rect id="screen-shadow" x="4" y="5" width="148" height="76" rx="4" fill="#0b2f52"/>
+  <rect id="screen-pcb" x="4" y="2" width="148" height="76" rx="4" fill="#194671"/>
+  <circle cx="10" cy="8" r="2.3" fill="#c6d1d8"/>
+  <circle cx="146" cy="8" r="2.3" fill="#c6d1d8"/>
+  <circle id="screen-hole-bl" cx="10" cy="72" r="2.3" fill="#c6d1d8"/>
+  <circle id="screen-hole-br" cx="146" cy="72" r="2.3" fill="#c6d1d8"/>
+  <rect id="screen-glass" x="13" y="11" width="130" height="54" rx="2" fill="#071d2b"/>
+  <foreignObject id="screen-area" x="13" y="11" width="130" height="54"></foreignObject>
+  <g id="screen-pins" transform="translate(0, 92)">
+    <g id="pin-SDA" class="svg-pin" transform="translate(30, 0)">
+      <circle class="pin-hole" cx="0" cy="0" r="6"/>
+      <text class="pin-label" x="0" y="13" text-anchor="middle">SDA</text>
+    </g>
+    <g id="pin-SCL" class="svg-pin" transform="translate(62, 0)">
+      <circle class="pin-hole" cx="0" cy="0" r="6"/>
+      <text class="pin-label" x="0" y="13" text-anchor="middle">SCL</text>
+    </g>
+    <g id="pin-VCC" class="svg-pin" transform="translate(94, 0)">
+      <circle class="pin-hole" cx="0" cy="0" r="6"/>
+      <text class="pin-label" x="0" y="13" text-anchor="middle">VCC</text>
+    </g>
+    <g id="pin-GND" class="svg-pin" transform="translate(126, 0)">
+      <circle class="pin-hole" cx="0" cy="0" r="6"/>
+      <text class="pin-label" x="0" y="13" text-anchor="middle">GND</text>
+    </g>
+  </g>
+  <text id="screen-name" class="component-name" x="78" y="75" data-width="120" text-anchor="middle"></text>
+</svg>

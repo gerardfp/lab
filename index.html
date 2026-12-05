@@ -1,12 +1,117 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Circuit Lab · Simulador ESP32</title><link rel="stylesheet" href="style.css?v=trace5"><script defer src="app.js?v=trace5"></script></head>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circuit Lab · Simulador ESP32</title>
+  <link rel="stylesheet" href="style.css?v=makecode1">
+  <script defer src="vendor/blockly.min.js"></script>
+  <script defer src="vendor/blockly-es.js"></script>
+  <script defer src="blocks.js?v=makecode1"></script>
+  <script defer src="runtime.js?v=makecode1"></script>
+  <script defer src="app.js?v=makecode1"></script>
+</head>
 <body>
-<header><div class="brand"><span class="mark" aria-hidden="true">⌘</span><div><strong>Circuit Lab</strong><small>SIMULADOR ESP32</small></div></div><div class="toolbar"><span id="run-state">Simulación lista</span><button id="demo" class="quiet">Cargar ejemplo</button><button id="run" class="primary">▶ Ejecutar</button><button id="stop" class="quiet" disabled>■ Detener</button></div></header>
-<main><div class="workspace">
-<section class="panel stage">
-<div class="component-toolbox" id="component-toolbox"><button data-add="button">＋ Botón</button><button data-add="strip">＋ Tira LED</button><label>LEDs <input id="strip-size" type="number" min="1" max="256" value="8" required></label><button data-add="buzzer">＋ Buzzer</button><button data-add="screen">＋ Pantalla</button></div>
-<div class="circuit-scroll"><div id="schematic"><div id="wires" aria-hidden="true"></div><div class="board c3-board"><div class="usb"></div><div class="board-controls"><span>BOOT</span><i></i><i></i><span>RESET</span></div><div class="chip"><small>ESPRESSIF</small><strong>ESP32</strong></div><strong class="c3-label">C3</strong><div id="ports"></div></div><div id="parts"></div></div></div>
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true">⌘</span>
+      <div>
+        <strong>Circuit Lab</strong>
+        <small>SIMULADOR ESP32</small>
+      </div>
+    </div>
+    <div class="toolbar">
+      <span id="run-state">Simulación lista</span>
+      <button id="demo" type="button" class="quiet">Cargar ejemplo</button>
+      <button id="settings-btn" type="button" class="quiet icon-btn" title="Configuración global">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="3"/>
+          <path d="M16.2 12.3a1.3 1.3 0 0 0 .26 1.43l.05.05a1.58 1.58 0 1 1-2.23 2.23l-.05-.05a1.3 1.3 0 0 0-1.43-.26 1.3 1.3 0 0 0-.8 1.2v.14a1.58 1.58 0 1 1-3.16 0V17a1.3 1.3 0 0 0-.85-1.2 1.3 1.3 0 0 0-1.43.26l-.05.05a1.58 1.58 0 1 1-2.23-2.23l.05-.05a1.3 1.3 0 0 0 .26-1.43 1.3 1.3 0 0 0-1.2-.8H3.3a1.58 1.58 0 1 1 0-3.16h.14a1.3 1.3 0 0 0 1.2-.85 1.3 1.3 0 0 0-.26-1.43l-.05-.05a1.58 1.58 0 1 1 2.23-2.23l.05.05a1.3 1.3 0 0 0 1.43.26h.06a1.3 1.3 0 0 0 .79-1.2V3.3a1.58 1.58 0 1 1 3.16 0v.14a1.3 1.3 0 0 0 .79 1.2 1.3 1.3 0 0 0 1.43-.26l.05-.05a1.58 1.58 0 1 1 2.23 2.23l-.05.05a1.3 1.3 0 0 0-.26 1.43v.06a1.3 1.3 0 0 0 1.2.79h.14a1.58 1.58 0 1 1 0 3.16h-.14a1.3 1.3 0 0 0-1.2.79z"/>
+        </svg>
+        <span>Configuración</span>
+      </button>
+      <button id="run" type="button" class="primary">▶ Ejecutar</button>
+      <button id="stop" type="button" class="quiet" disabled>■ Detener</button>
+    </div>
+  </header>
 
-</section>
-<section class="panel programming"><div class="editor"><aside><div id="palette"></div></aside><div class="canvas" id="canvas"><div class="events"><label for="event">Editar evento</label><select id="event"></select></div><div id="blocks"></div></div></div></section>
-</div></main></body></html>
+  <main>
+    <div class="workspace">
+      <section class="panel stage">
+        <div class="component-toolbox" id="component-toolbox">
+          <button data-add="button" type="button" title="Añadir Botón" aria-label="Añadir Botón"><span class="tool-icon" aria-hidden="true"></span></button>
+          <button data-add="led" type="button" title="Añadir LED" aria-label="Añadir LED"><span class="tool-icon" aria-hidden="true"></span></button>
+          <button data-add="strip" type="button" title="Añadir Tira LED" aria-label="Añadir Tira LED"><span class="tool-icon" aria-hidden="true"></span></button>
+          <button data-add="buzzer" type="button" title="Añadir Buzzer" aria-label="Añadir Buzzer"><span class="tool-icon" aria-hidden="true"></span></button>
+          <button data-add="screen" type="button" title="Añadir Pantalla" aria-label="Añadir Pantalla"><span class="tool-icon" aria-hidden="true"></span></button>
+        </div>
+
+        <div id="component-settings" class="component-settings" role="group" aria-label="Configuración de la selección" hidden>
+          <span id="selection-icon" class="tool-icon selection-icon" aria-hidden="true"></span>
+          <label id="component-name-field">Nombre <input id="component-name" type="text" maxlength="32" required></label>
+          <label id="component-color-field" hidden>Color <input id="component-color" type="color"></label>
+          <label id="component-key-field" hidden>Tecla <input id="component-key" type="text" placeholder="Ninguna" readonly title="Pulsa una tecla para asociarla (Retroceso para borrar)"></label>
+          <label id="component-count-field" hidden>LEDs <input id="component-count" type="number" min="1" max="256" required></label>
+          <label id="component-res-field" hidden>Resolución <select id="component-res"><option value="128x64">128 × 64</option><option value="128x32">128 × 32</option></select></label>
+          <label id="component-scale-field" hidden>Tamaño <input id="component-scale" type="number" min="40" max="300" step="10" required>%</label>
+          <span id="wire-info" class="wire-info" hidden></span>
+          <label id="wire-source-field" hidden>Origen <select id="wire-source-select"></select></label>
+          <button id="delete-component" type="button">Eliminar</button>
+        </div>
+
+        <div class="circuit-scroll" id="circuit-viewport">
+          <div id="schematic">
+            <svg id="wires" aria-hidden="true"></svg>
+            <div class="board c3-board"></div>
+            <div id="parts"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="panel-resizer" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionar paneles"></div>
+
+      <section class="panel programming" aria-label="Editor de bloques">
+        <div id="blockly-area" class="blockly-area"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="settings-dialog" class="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog" class="settings-form">
+      <div class="settings-head">
+        <h1 id="settings-title">Configuración</h1>
+        <button type="submit" value="close" class="settings-close" aria-label="Cerrar configuración">✕</button>
+      </div>
+
+      <div class="settings-body">
+        <fieldset class="settings-group">
+          <legend>Numeración de posiciones (LEDs, líneas y columnas)</legend>
+          <label class="settings-choice">
+            <input type="radio" name="index-base" value="1" autofocus>
+            <span>
+              <strong>Empezar en 1</strong> <small>(recomendado · 1, 2, 3, 4…)</small>
+            </span>
+          </label>
+          <label class="settings-choice">
+            <input type="radio" name="index-base" value="0">
+            <span>
+              <strong>Empezar en 0</strong> <small>(estilo código · 0, 1, 2, 3…)</small>
+            </span>
+          </label>
+          <p class="settings-hint">Ajusta cómo se numeran las posiciones en las tiras LED y pantallas, y adapta las posiciones de los bloques actuales.</p>
+        </fieldset>
+
+        <fieldset class="settings-group">
+          <legend>Bloques opcionales disponibles en la paleta</legend>
+          <p class="settings-hint">Puedes activar o desactivar bloques de alto nivel según el reto que quieras plantear a los alumnos.</p>
+          <div id="settings-block-toggles" class="settings-toggles"></div>
+        </fieldset>
+      </div>
+
+      <div class="settings-foot">
+        <button type="submit" value="ok" class="primary">Listo</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

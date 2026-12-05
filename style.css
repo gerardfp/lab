@@ -4,8 +4,431 @@
 @media(max-width:520px){main{padding:9px}header{padding:12px}.toolbar{gap:6px}#run-state{width:100%}.section-head{padding:15px 12px}.board{left:3%;width:120px}.chip{width:65px}.chip strong{font-size:16px}#schematic{margin:0 6px}.component{left:66%}.component[data-component=led1]{left:48%}.component[data-component=led2]{left:78%}.component[data-component=display]{left:30%}.component[data-component=speaker]{left:79%}.editor{grid-template-columns:115px minmax(0,1fr)}.canvas{padding:15px 8px}.block{font-size:13px}.component>span{font-size:11px}}
 
 @media(min-width:721px) and (max-width:1100px){main{padding:10px}.workspace{gap:10px}.section-head{padding:14px 12px}.editor{grid-template-columns:110px minmax(0,1fr)}.canvas{padding:16px 8px}.board{left:3%;width:112px}.chip{width:60px}.chip strong{font-size:15px}.component{left:66%;width:82px}.component[data-component=led1]{left:46%}.component[data-component=led2]{left:76%}.component[data-component=display]{left:27%;width:130px}.screen-object{width:125px}.component[data-component=speaker]{left:79%;width:48px}.block{font-size:13px}.block input{width:110px}#speaker{font-size:9px}}
-.component-toolbox{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:0 14px 14px}.component-toolbox strong{font-size:13px;width:100%;color:#607086}.component-toolbox button{background:#f1f3fc;border:1px solid #d5daee;border-radius:7px;padding:7px 10px;color:#444e83;font-size:13px;font-weight:650}.circuit-scroll{overflow:auto;max-height:690px;border-top:1px solid #e4e9f1;border-bottom:1px solid #e4e9f1}#schematic{min-width:620px;margin:0;border:0;border-radius:0;height:510px}.board.c3-board{left:100px;top:80px;width:170px;height:345px;background:#383a3d;border:0;border-radius:2px;box-shadow:0 5px 10px #0002}.c3-board .usb{top:-30px;bottom:auto;left:40px;width:88px;height:67px;border:0;border-radius:12px 12px 5px 5px;background:linear-gradient(90deg,#c4cbcc,#f6f7f5 30%,#d1d7d6 80%,#aeb6b7);box-shadow:0 8px 0 #e7e9e9}.c3-board .chip{width:75px;height:75px;left:47px;top:185px;transform:rotate(45deg);background:#72777c;border:3px dotted #e1e3e1;box-shadow:none;color:white}.c3-board .chip>*{transform:rotate(-45deg)}.c3-board .chip strong{font-size:14px}.c3-board .chip small{font-size:8px}.c3-label{position:absolute;bottom:0;left:50px;width:70px;text-align:center;background:#bd3a25;border-left:8px solid #b5b8b8;border-right:8px solid #b5b8b8;color:white;font-size:23px}.board-controls{position:absolute;top:94px;left:20px;right:20px;display:flex;align-items:center;gap:8px}.board-controls span{font-size:8px;color:#fff;writing-mode:vertical-rl}.board-controls i{display:block;width:40px;height:34px;background:#c9cecd;border-radius:6px;position:relative}.board-controls i:after{content:'';position:absolute;inset:7px 10px;background:#515657;border-radius:50%}#ports{inset:0;display:block;position:absolute}.pin-column{position:absolute;top:24px;display:grid;gap:11px}.left-pins{left:-86px}.right-pins{right:-85px}#ports .pin-column button{width:94px;height:27px;border:0;background:transparent;color:#253348;position:relative;font-size:12px;font-weight:800;white-space:nowrap}#ports .left-pins button{text-align:left;padding-right:25px}#ports .right-pins button{text-align:right;padding-left:25px}#ports .pin-column button:after{content:'';position:absolute;top:6px;width:15px;height:15px;border:4px solid #eadd49;background:#3a3b3e;border-radius:50%}#ports .left-pins button:after{right:0}#ports .right-pins button:after{left:0}#ports .power-pin:after{border-color:#e66a64}#ports .power-GND:after{border-color:#303842}#ports .power-3V3:after{border-color:#f29356}#ports button.selected{outline:3px solid #9386ef;border-radius:6px}.device-card{position:absolute;left:405px;width:190px;height:111px;background:#fff;border:1px solid #d5deea;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 8px #3c53720c;z-index:2}.device-name{font-size:12px;font-weight:650;margin-top:8px;color:#53657d}.device-terminal{position:absolute;left:-18px;top:43px;min-width:30px;height:25px;background:white;border:2px solid #9faec1;border-radius:5px;font-size:10px;color:#53657d;padding:0 3px}.device-terminal.connected{border-color:#6f83ca;background:#edf0ff}.strip-out{position:absolute;right:-12px;top:43px;font-size:10px;border:2px solid #a68aca;color:#735598;background:#fff;border-radius:5px;height:25px;padding:0 3px}.strip-out.selected{outline:3px solid #b9a2ff}.remove-component{position:absolute;right:4px;top:2px;border:0;background:transparent;color:#7b899d;font-size:19px;padding:0 5px}.strip-object{display:flex;align-items:center;justify-content:space-around;gap:5px;background:#262c35;border:3px solid #c5b697;width:148px;height:29px;padding:3px}.strip-pixel{height:13px;width:11px;border:2px solid #dde1d6;background:#697071;border-radius:2px}.strip-object.on .strip-pixel{background:var(--led-color,#ffb52e);box-shadow:0 0 7px var(--led-color,#ffb52e)}.device-card .screen-object{height:57px;width:140px;padding:10px;background:#071d2b;color:#80deff;font:12px/1.3 ui-monospace,monospace;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}.device-card .buzzer-object{color:#c4cbd2;padding-left:8px;font-size:13px}.buzzer-object.on{box-shadow:0 0 0 5px #a78bfaaa,0 0 0 10px #a78bfa33}.empty-circuit{position:absolute;left:393px;top:140px;width:180px;color:#718096;font-size:14px}.block input[type=color]{width:35px;height:28px;padding:2px;border-radius:6px}.stage{align-self:start}
-.board.c3-board{left:35px;width:185px}.left-pins{left:2px}.right-pins{right:2px}#ports .pin-column button{width:37px;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-size:10px}#ports .right-pins button{flex-direction:row-reverse}#ports .pin-column button:after{display:none}.pin-column i,.rim i{display:block;width:12px;height:12px;border:3px solid #e6cd6b;background:#242a30;border-radius:100%;flex:none}.c3-board .board-controls{left:36px;right:36px}.device-card{width:155px;height:auto;min-height:110px;background:transparent;border:0;box-shadow:none;cursor:grab;touch-action:none;user-select:none}.device-card:active{cursor:grabbing}.device-name{background:#edf1f6;padding:0 4px;border-radius:4px}.device-card .remove-component{top:-6px;right:0}.rim{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:3px}.rim button{display:grid;justify-items:center;gap:2px;border:0;background:transparent;color:#26364b;padding:2px;font:bold 10px system-ui}.rim button.selected{outline:2px solid #775acf}.device-strip .rim{display:grid;grid-template-columns:repeat(6,1fr)}.strip-object{height:auto;min-height:26px;display:grid;grid-template-columns:repeat(8,1fr);max-height:70px;overflow:auto}.strip-object:has(.strip-pixel:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}.strip-pixel.lit{background:#66f3b4;box-shadow:0 0 7px #65faad}.component-toolbox label{font-size:13px}.component-toolbox input{width:52px}#parts{pointer-events:none}.device-card{pointer-events:auto}
+.component-toolbox{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:0 14px 14px}.component-toolbox strong{font-size:13px;width:100%;color:#607086}.component-toolbox button{background:#f1f3fc;border:1px solid #d5daee;border-radius:7px;padding:7px 10px;color:#444e83;font-size:13px;font-weight:650}.circuit-scroll{overflow:auto;max-height:690px;border-top:1px solid #e4e9f1;border-bottom:1px solid #e4e9f1}#schematic{min-width:620px;margin:0;border:0;border-radius:0;height:510px}.board.c3-board{left:100px;top:80px;width:170px;height:345px;background:#383a3d;border:0;border-radius:2px;box-shadow:0 5px 10px #0002}.c3-board .usb{top:-30px;bottom:auto;left:40px;width:88px;height:67px;border:0;border-radius:12px 12px 5px 5px;background:linear-gradient(90deg,#c4cbcc,#f6f7f5 30%,#d1d7d6 80%,#aeb6b7);box-shadow:0 8px 0 #e7e9e9}.c3-board .chip{width:75px;height:75px;left:47px;top:185px;transform:rotate(45deg);background:#72777c;border:3px dotted #e1e3e1;box-shadow:none;color:white}.c3-board .chip>*{transform:rotate(-45deg)}.c3-board .chip strong{font-size:14px}.c3-board .chip small{font-size:8px}.c3-label{position:absolute;bottom:0;left:50px;width:70px;text-align:center;background:#bd3a25;border-left:8px solid #b5b8b8;border-right:8px solid #b5b8b8;color:white;font-size:23px}.board-controls{position:absolute;top:94px;left:20px;right:20px;display:flex;align-items:center;gap:8px}.board-controls span{font-size:8px;color:#fff;writing-mode:vertical-rl}.board-controls i{display:block;width:40px;height:34px;background:#c9cecd;border-radius:6px;position:relative}.board-controls i:after{content:'';position:absolute;inset:7px 10px;background:#515657;border-radius:50%}#ports{inset:0;display:block;position:absolute}.pin-column{position:absolute;top:24px;display:grid;gap:11px}.left-pins{left:-86px}.right-pins{right:-85px}#ports .pin-column button{width:94px;height:27px;border:0;background:transparent;color:#253348;position:relative;font-size:12px;font-weight:800;white-space:nowrap}#ports .left-pins button{text-align:left;padding-right:25px}#ports .right-pins button{text-align:right;padding-left:25px}#ports .pin-column button:after{content:'';position:absolute;top:6px;width:15px;height:15px;border:4px solid #eadd49;background:#3a3b3e;border-radius:50%}#ports .left-pins button:after{right:0}#ports .right-pins button:after{left:0}#ports .power-pin:after{border-color:#e66a64}#ports .power-GND:after{border-color:#303842}#ports .power-3V3:after{border-color:#f29356}#ports button.selected{outline:3px solid #9386ef;border-radius:6px}.device-card{position:absolute;display:flex;align-items:center;justify-content:center}.device-terminal{position:absolute;left:-18px;top:43px;min-width:30px;height:25px;background:white;border:2px solid #9faec1;border-radius:5px;font-size:10px;color:#53657d;padding:0 3px}.device-terminal.connected{border-color:#6f83ca;background:#edf0ff}.strip-out{position:absolute;right:-12px;top:43px;font-size:10px;border:2px solid #a68aca;color:#735598;background:#fff;border-radius:5px;height:25px;padding:0 3px}.strip-out.selected{outline:3px solid #b9a2ff}.strip-object{display:flex;align-items:center;justify-content:space-around;gap:5px;background:#262c35;border:3px solid #c5b697;width:148px;height:29px;padding:3px}.strip-object .strip-pixel{height:13px;width:11px;border:2px solid #dde1d6;background:#697071;border-radius:2px}.strip-object.on .strip-pixel{background:var(--led-color,#ffb52e);box-shadow:0 0 7px var(--led-color,#ffb52e)}.device-card .screen-object{height:57px;width:140px;padding:10px;background:#071d2b;color:#80deff;font:12px/1.3 ui-monospace,monospace;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}.device-card .buzzer-object{color:#c4cbd2;padding-left:8px;font-size:13px}.buzzer-object.on{box-shadow:0 0 0 5px #a78bfaaa,0 0 0 10px #a78bfa33}.empty-circuit{position:absolute;left:393px;top:140px;width:180px;color:#718096;font-size:14px}.block input[type=color]{width:35px;height:28px;padding:2px;border-radius:6px}.stage{align-self:start}
+.board.c3-board{left:35px;width:185px}.left-pins{left:2px}.right-pins{right:2px}#ports .pin-column button{width:37px;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-size:10px}#ports .right-pins button{flex-direction:row-reverse}#ports .pin-column button:after{display:none}.pin-column i,.rim i{display:block;width:12px;height:12px;border:3px solid #e6cd6b;background:#242a30;border-radius:100%;flex:none}.c3-board .board-controls{left:36px;right:36px}.device-card{width:155px;height:auto;min-height:110px;background:transparent;border:0;box-shadow:none;cursor:grab;touch-action:none;user-select:none}.device-card:active{cursor:grabbing}.rim{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:3px}.rim button{display:grid;justify-items:center;gap:2px;border:0;background:transparent;color:#26364b;padding:2px;font:bold 10px system-ui}.rim button.selected{outline:2px solid #775acf}.device-strip .rim{display:grid;grid-template-columns:repeat(6,1fr)}.strip-object{height:auto;min-height:26px;display:grid;grid-template-columns:repeat(8,1fr);max-height:70px;overflow:auto}.strip-object:has(.strip-pixel:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}.strip-pixel.lit{background:var(--pixel-color,#ffb52e);box-shadow:0 0 7px var(--pixel-color,#ffb52e)}.component-toolbox label{font-size:13px}.component-toolbox input{width:52px}#parts{pointer-events:none}.device-card{pointer-events:auto}
 header{min-height:40px;padding:4px 10px;gap:6px}.brand{gap:7px}.brand strong{font-size:16px}.brand small{display:none}.mark{width:26px;height:26px;border-radius:6px;font-size:19px}.toolbar{gap:5px}.toolbar button{padding:4px 9px}.toolbar #run-state{font-size:12px;width:auto}main{padding:4px;max-width:none}.workspace{gap:4px}.panel{border-radius:5px}.component-toolbox{padding:5px;gap:4px}.component-toolbox button{padding:4px 7px}.editor aside{padding:7px 5px}.canvas{padding:8px}.editor,.circuit-scroll{height:calc(100dvh - 57px);min-height:380px;max-height:none}.circuit-scroll{height:calc(100dvh - 95px)}.board-pin{display:flex;align-items:center;gap:4px;height:27px;color:white;font:700 12px system-ui}.board-pin span{pointer-events:none}.right-pins .board-pin{flex-direction:row-reverse}#ports .pin-column .board-pin button{position:static;display:block;width:14px;height:14px;padding:0;border:3px solid #e6cd6b;background:#242a30;border-radius:50%}#ports .left-pins{left:3px;right:auto}#ports .right-pins{right:3px;left:auto}#wires{z-index:2}#ports{z-index:3}.device-card{z-index:3}
-.device-strip .strip-assembly{display:flex;align-items:stretch;width:158px;padding:3px 1px;background:#232c33;border:1px solid #aa9971;border-radius:3px}.strip-assembly .strip-object{flex:1;min-width:0;width:auto;height:auto;align-content:center;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;border:0;background:transparent}.strip-assembly .strip-pixel{width:100%;height:9px}.strip-end{display:grid;align-content:center;gap:2px}.strip-end button{display:flex;align-items:center;gap:2px;border:0;background:transparent;color:#fff;padding:1px;font:700 8px system-ui}.strip-end i{width:11px;height:11px;background:#27282d;border:3px solid #dec775;border-radius:50%}.output-end button{flex-direction:row-reverse}.strip-end button.selected{outline:2px solid #aa98ff}.device-strip .remove-component{top:0}
+.device-strip .strip-assembly{display:flex;align-items:stretch;width:158px;padding:3px 1px;background:#232c33;border:1px solid #aa9971;border-radius:3px}.strip-assembly .strip-object{flex:1;min-width:0;width:auto;height:auto;align-content:center;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;border:0;background:transparent}.strip-assembly .strip-pixel{width:100%;height:9px}.strip-end{display:grid;align-content:center;gap:2px}.strip-end button{display:flex;align-items:center;gap:2px;border:0;background:transparent;color:#fff;padding:1px;font:700 8px system-ui}.strip-end i{width:11px;height:11px;background:#27282d;border:3px solid #dec775;border-radius:50%}.output-end button{flex-direction:row-reverse}.strip-end button.selected{outline:2px solid #aa98ff}
 .c3-board{touch-action:none;cursor:grab;user-select:none}.c3-board:active{cursor:grabbing}#wires i{height:12px;margin-top:-4px;pointer-events:auto;background:transparent;box-shadow:none}#wires i:before{content:'';position:absolute;inset:4px 0;background:var(--wire);border-radius:4px}.tracing #wires i:not(.traced),.tracing .device-card:not(.traced),.tracing .c3-board:not(.traced){opacity:.22}#wires i.traced:before{inset:3px 0;box-shadow:0 0 2px var(--wire)}.tracing .traced:is(.device-card,.c3-board){filter:drop-shadow(0 0 3px #406dd2)}.tracing [id^="hole-"].traced{outline:2px solid #5194e2}.block.timer,.block.row,.block.shift{--bg:#546eaa}.block.guard{--bg:#926125}.block.points{--bg:#8560a1}
+
+#wires{width:100%;height:100%;overflow:visible}
+.wire-group{pointer-events:none}
+.wire-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.wire-path{fill:none;stroke:var(--wire);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 2px #0003)}
+.tracing #wires .wire-group:not(.traced){opacity:.22}
+#wires .wire-group.traced .wire-path{stroke-width:5.5;filter:drop-shadow(0 0 3px var(--wire))}
+.board.c3-board{background:transparent;box-shadow:none;width:max-content;height:max-content;min-height:0}
+.board-svg{position:static;display:block;flex:none;width:185px;height:375px;pointer-events:auto;overflow:visible;filter:drop-shadow(0 5px 8px #0003)}
+.board-svg .board-svg-pin .pin-label{fill:#ffffff;font-size:11px;pointer-events:none}
+.pushbutton{width:70px;height:58px;border:0;background:transparent;box-shadow:none;display:block;padding:0}
+.button-svg{width:70px;height:58px;display:block}
+.pushbutton:active .button-cap{transform:translateY(2px)}
+.strip-assembly .strip-object{display:block;width:100%;height:auto;max-height:70px;padding:2px}
+.strip-pixel{fill:#697071;stroke:#dde1d6;stroke-width:1.5}
+.strip-svg.on .strip-pixel{fill:var(--led-color,#ffb52e);filter:drop-shadow(0 0 4px var(--led-color,#ffb52e))}
+.strip-pixel.lit{fill:var(--pixel-color,#ffb52e);filter:drop-shadow(0 0 4px var(--pixel-color,#ffb52e))}
+.screen-svg{width:148px;height:76px;display:block}
+.device-card .screen-object{width:100%;height:100%;padding:6px;box-sizing:border-box;border:0;background:transparent;color:#80deff;font:11px/1.25 ui-monospace,monospace;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.device-card .buzzer-object{width:56px;height:56px;display:block;border:0;background:transparent;box-shadow:none;padding:0;overflow:visible}
+.buzzer-object.on .buzzer-pulse{stroke:#a78bfa88;stroke-width:5;filter:drop-shadow(0 0 6px #a78bfa)}
+
+.workspace{grid-template-columns:var(--split-left,46.5%) 10px minmax(240px,1fr);gap:0}
+.workspace.resizing{user-select:none;cursor:col-resize}
+.panel-resizer{position:relative;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+.panel-resizer:before{content:'';width:4px;height:44px;border-radius:4px;background:#cfd8e6;transition:background .15s,height .15s}
+.panel-resizer:hover:before,.workspace.resizing .panel-resizer:before{background:#6675d8;height:68px}
+@media(max-width:720px){.workspace{grid-template-columns:1fr;gap:8px}.panel-resizer{display:none}}
+.circuit-scroll{position:relative;overflow:hidden;cursor:grab;touch-action:none}
+.circuit-scroll.panning,.blocks-viewport.panning{cursor:grabbing;user-select:none}
+.canvas{display:flex;flex-direction:column;overflow:hidden;padding:12px 14px}
+.blocks-viewport{position:relative;flex:1;min-height:280px;overflow:hidden;cursor:grab;touch-action:none;border-radius:8px}
+.zoom-controls{position:absolute;right:10px;bottom:10px;z-index:10;display:flex;align-items:center;gap:2px;background:#ffffffeb;border:1px solid #d4dde9;border-radius:8px;padding:3px;box-shadow:0 2px 8px #1e293b14;backdrop-filter:blur(4px)}
+.zoom-controls button{border:0;background:transparent;color:#33435a;font:650 12px system-ui,sans-serif;padding:4px 7px;border-radius:5px;cursor:pointer;min-width:26px}
+.zoom-controls button:hover{background:#eef2f8}
+.stage{display:flex;flex-direction:column;align-self:stretch}
+.circuit-scroll{flex:1;min-height:380px;height:auto;border-bottom:0;background:radial-gradient(#cdd6e2 1px,transparent 1px) #f7f9fc;background-size:18px 18px}
+#schematic{background:transparent}
+.component-toolbox button{display:inline-flex;align-items:center;gap:6px}
+.tool-icon{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tool-icon svg{width:100%;height:100%;display:block;overflow:visible}
+.tool-icon .pin-label,.tool-icon foreignObject{display:none}
+.component-svg{display:block;overflow:visible;filter:none}
+.button-svg{width:84px;height:84px}
+.button-svg .button-hit:active .button-cap{transform:translateY(2px)}
+.led-svg{width:70px;height:92px}
+.led-object.on .led-glow{opacity:.5;filter:blur(3px)}
+.led-object.on .led-body{filter:drop-shadow(0 0 6px var(--led-color,#ffb52e))}
+.buzzer-svg{width:90px;height:90px}
+.screen-svg{width:156px;height:108px}
+.strip-svg{width:176px;height:auto}
+.svg-pin{cursor:pointer;outline:none}
+.svg-pin .pin-hole{fill:#242a30;stroke:#e6cd6b;stroke-width:2.5;transition:stroke .12s,stroke-width .12s}
+.svg-pin .pin-label{fill:#26364b;font:700 8px system-ui,sans-serif;user-select:none}
+.strip-svg .svg-pin .pin-label{fill:#ffffff;font-size:7.5px}
+.svg-pin.selected .pin-hole,.svg-pin:focus-visible .pin-hole{stroke:#775acf;stroke-width:4}
+.tracing [id^="hole-"].traced{stroke:#5194e2;stroke-width:4;outline:none}
+
+.component-toolbox {
+  gap: 6px;
+  padding: 8px;
+  background: #f9fafc;
+}
+.component-toolbox button {
+  min-height: 36px;
+  background: #fff;
+  border-color: #e0e5ee;
+  color: #33435a;
+}
+.component-toolbox button:hover { background: #edf1fa; border-color: #c6d0e6; }
+.tool-icon { width: 28px; height: 24px; }
+.tool-icon svg { pointer-events: none; }
+
+.component-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 7px 8px;
+  border-top: 1px solid #e4e9f1;
+  background: #f1f4fa;
+  font-size: 13px;
+}
+.component-settings[hidden], .component-settings [hidden] { display: none; }
+.component-settings label { display: flex; align-items: center; gap: 6px; }
+.component-settings input, #delete-component {
+  border: 1px solid #ccd6e5;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: #fff;
+  color: #243348;
+}
+#component-name { width: 10em; }
+#component-count { width: 5em; }
+#delete-component { margin-left: auto; color: #922f3c; }
+#delete-component:hover { background: #fff1f2; border-color: #d7a3a9; }
+
+.circuit-scroll { background-image: radial-gradient(#d7dfeb 1px, transparent 1px); }
+.component-name {
+  fill: #fff;
+  font: 650 9px system-ui, sans-serif;
+  pointer-events: none;
+}
+.led-svg .component-name { font-size: 8px; }
+.device-card .buzzer-object { width: 90px; height: 90px; }
+.component-svg { border-radius: 5px; }
+.device-card:has(.component-select:focus-visible) .component-svg {
+  outline: 1px solid #697bb4;
+  outline-offset: 3px;
+}
+.component-select {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+}
+#schematic.wiring #wires,#schematic.wiring .wire-hit,#schematic.wiring .button-hit,#schematic.wiring .remove-component{pointer-events:none}
+#schematic.wiring [data-source]:not(.selected){cursor:crosshair}
+.wire-preview{fill:none;stroke:var(--wire);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 5;opacity:.88;pointer-events:none;filter:drop-shadow(0 1px 2px #0003)}
+
+.component-toolbox button{padding:5px 8px}
+.selection-icon{width:24px;height:22px;flex:none}
+.wire-info{font-weight:600;color:#243348}
+#wire-source-select{border:1px solid #ccd6e5;border-radius:5px;padding:3px 7px;background:#fff;color:#243348}
+#wires .wire-group.is-selected .wire-path{stroke-width:6;filter:drop-shadow(0 0 4px var(--wire))}
+#schematic.wiring .board-svg>:not(.svg-pin):not(#board-left-pins):not(#board-right-pins),#schematic.wiring .device-name,#schematic.wiring .remove-component,#schematic.wiring #wires .wire-group,#schematic.wiring .component-svg>:not(.svg-pin):not(#strip-inputs):not(#strip-outputs){opacity:.22;transition:opacity .12s}
+#schematic.has-selection:not(.wiring) .c3-board:not(.is-selected),#schematic.has-selection:not(.wiring) .device-card:not(.is-selected),#schematic.has-selection:not(.wiring) #wires .wire-group:not(.is-selected):not(.is-connected){opacity:.22;transition:opacity .12s}
+#component-scale{width:4.5em}
+.device-card{width:max-content;height:max-content;min-height:0}
+.component-svg{flex:none}
+.resize-handle{display:none;position:absolute;right:-9px;bottom:-9px;width:20px;height:20px;border-radius:6px;background:#fff;border:1.5px solid #5352c8;color:#5352c8;cursor:nwse-resize;touch-action:none;box-shadow:0 2px 5px #1e293b26;z-index:5;align-items:center;justify-content:center;transition:background .12s,color .12s,transform .12s}
+.resize-handle svg{width:13px;height:13px;display:block;pointer-events:none}
+.resize-handle:hover,.resize-handle.dragging{background:#5352c8;color:#fff;transform:scale(1.08)}
+.device-card.is-selected .resize-handle,.c3-board.is-selected .resize-handle{display:flex}
+#schematic.wiring .resize-handle{display:none;pointer-events:none}
+
+.component-settings select{border:1px solid #ccd6e5;border-radius:5px;padding:3px 7px;background:#fff;color:#243348}
+#component-color{width:30px;height:26px;padding:1px 2px;cursor:pointer}
+#component-key{width:6.2em;text-align:center;cursor:pointer;font-weight:650}
+#component-key:focus{border-color:#5352c8;outline:2px solid #5352c833}
+.button-key-label{fill:#ffffff;font:800 10px system-ui,sans-serif;pointer-events:none;user-select:none;filter:drop-shadow(0 1px 1px #0006)}
+.button-svg.is-pressed .button-cap{transform:translateY(2px)}
+.led-object:not(.on) .led-body{opacity:.78}
+.led-object.on .led-body{opacity:1;filter:drop-shadow(0 0 7px var(--led-color,#e0473c))}
+.device-card .screen-object.res-128x32{padding:3px 6px;font-size:10px;line-height:1.15}
+.circuit-scroll.is-running{cursor:default}
+.circuit-scroll.is-running .zoom-controls{opacity:.4;pointer-events:none}
+.circuit-scroll.is-running #schematic,.circuit-scroll.is-running #schematic .c3-board,.circuit-scroll.is-running #schematic .device-card,.circuit-scroll.is-running #schematic .svg-pin,.circuit-scroll.is-running #schematic .wire-hit,.circuit-scroll.is-running #schematic .resize-handle{pointer-events:none!important;cursor:default!important}
+.circuit-scroll.is-running #schematic .button-hit{pointer-events:auto!important;cursor:pointer!important}
+.component-toolbox button:disabled{opacity:.45;cursor:not-allowed}
+
+/* ==================== TOOLBAR & DIALOG (CONFIGURACIÓN GLOBAL) ==================== */
+.toolbar .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.toolbar .icon-btn svg {
+  flex: none;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(2px);
+}
+.settings-dialog {
+  border: 1px solid #d5deec;
+  border-radius: 14px;
+  padding: 0;
+  max-width: 480px;
+  width: calc(100vw - 24px);
+  color: #243348;
+  background: #ffffff;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+}
+.settings-form {
+  display: flex;
+  flex-direction: column;
+}
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e4e9f1;
+}
+.settings-head h1 {
+  font-size: 17px;
+  font-weight: 750;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.settings-close {
+  border: 0;
+  background: transparent;
+  color: #607086;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+}
+.settings-close:hover {
+  background: #eff3f9;
+  color: #243348;
+}
+.settings-body {
+  padding: 16px 18px;
+  display: grid;
+  gap: 16px;
+  max-height: min(70dvh, 520px);
+  overflow-y: auto;
+}
+.settings-group {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  background: #f9fbfe;
+}
+.settings-group legend {
+  font-size: 13px;
+  font-weight: 700;
+  color: #33435a;
+  padding: 0 6px;
+}
+.settings-choice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.settings-choice:hover {
+  background: #eef3fb;
+}
+.settings-choice small {
+  color: #607086;
+  font-size: 12.5px;
+}
+.settings-hint {
+  font-size: 12.5px;
+  color: #607086;
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+.settings-toggles {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+.settings-toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.settings-toggle-item:hover {
+  background: #eef3fb;
+}
+.settings-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 18px;
+  border-top: 1px solid #e4e9f1;
+  background: #f8fafd;
+  border-radius: 0 0 14px 14px;
+}
+
+/* ==================== PANEL BLOCKLY ESTILO MAKECODE ==================== */
+.panel.programming {
+  display: flex;
+  flex-direction: column;
+  min-height: 380px;
+  height: calc(100dvh - 57px);
+}
+.blockly-area {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  position: relative;
+}
+.blocklyToolboxDiv {
+  background: #f8fafd !important;
+  border-right: 1px solid #dce2ea !important;
+  padding: 6px 0 !important;
+  min-width: 150px;
+}
+.blocklyTreeRow {
+  height: auto !important;
+  line-height: 1.25 !important;
+  margin: 2px 7px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  transition: background 0.12s, color 0.12s, transform 0.08s;
+  cursor: pointer;
+}
+.blocklyTreeRowContentContainer {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.blocklyTreeRow:hover {
+  background: color-mix(in srgb, var(--cat-color, #5352c8) 12%, #ffffff) !important;
+}
+.blocklyTreeRow.is-selected,
+.blocklyTreeSelected {
+  background: var(--cat-color, #5352c8) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--cat-color, #5352c8) 38%, transparent);
+}
+.blocklyTreeRow.is-selected .blocklyTreeLabel,
+.blocklyTreeSelected .blocklyTreeLabel {
+  color: #ffffff !important;
+}
+.blocklyTreeLabel {
+  font: 650 13px/1.2 system-ui, -apple-system, sans-serif !important;
+  color: #2b3b52;
+}
+.cl-cat-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--cat-color, #5352c8);
+  background: color-mix(in srgb, var(--cat-color, #5352c8) 14%, #ffffff);
+  padding: 2px;
+}
+.blocklyTreeRow.is-selected .cl-cat-icon,
+.blocklyTreeSelected .cl-cat-icon {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--cat-color, #5352c8);
+}
+.cl-cat-icon svg,
+.cl-cat-icon img {
+  width: 16px;
+  height: 16px;
+  display: block;
+  object-fit: contain;
+}
+.cl-cat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat-color, #5352c8);
+}
+.blocklyTreeSeparator {
+  border-bottom: 1px solid #e2e8f0 !important;
+  margin: 6px 12px !important;
+}
+.blocklyFlyoutBackground {
+  fill: #f3f6fc !important;
+  fill-opacity: 0.97 !important;
+}
+.blocklyMainBackground {
+  stroke: none !important;
+}
+
+/* Selector de color dentro de bloques */
+.cl-color-popover {
+  padding: 8px;
+  display: grid;
+  gap: 8px;
+  min-width: 172px;
+  font: 600 12.5px system-ui, sans-serif;
+  color: #243348;
+}
+.cl-color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.cl-color-swatch {
+  width: 32px;
+  height: 26px;
+  border-radius: 7px;
+  border: 2px solid rgba(15, 23, 42, 0.16);
+  background: var(--swatch);
+  padding: 0;
+  transition: transform 0.1s, border-color 0.1s;
+}
+.cl-color-swatch:hover,
+.cl-color-swatch.is-active {
+  transform: scale(1.08);
+  border-color: #1e293b;
+}
+.cl-color-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #e2e8f0;
+  cursor: pointer;
+}
+.cl-color-custom input[type="color"] {
+  width: 34px;
+  height: 24px;
+  padding: 1px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
