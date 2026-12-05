@@ -13,7 +13,7 @@ const pinColumns = [
   ['5V', 'GND', '3V3', 'GPIO4', 'GPIO3', 'GPIO2', 'GPIO1', 'GPIO0']
 ];
 const ports = pinColumns.flat();
-const deviceTypes = { button: 'Botón', led: 'LED', strip: 'Tira LED', buzzer: 'Buzzer', screen: 'Pantalla' };
+const deviceTypes = { button: 'Botón', led: 'LED', strip: 'Tira LED', buzzer: 'Buzzer', screen: 'Pantalla', bus: 'Bus' };
 
 // ==================== CONFIGURACIÓN GLOBAL ====================
 const SETTINGS_KEY = 'circuit-lab-settings-v1';
@@ -150,11 +150,34 @@ const pinSets = {
   led: ['SIG', 'GND'],
   buzzer: ['SIG', 'VCC', 'GND'],
   screen: ['SDA', 'SCL', 'VCC', 'GND'],
-  strip: ['DIN', 'VCC', 'GND']
+  strip: ['DIN', 'VCC', 'GND'],
+  bus: []
 };
 function terminals(item) {
+  if (item.type === 'bus') {
+    const rails = item.rails || 2;
+    const pins = item.pins || 6;
+    const list = [];
+    for (let r = 0; r < rails; r++) {
+      for (let p = 0; p < pins; p++) list.push(`R${r}P${p}`);
+    }
+    return list;
+  }
   const pins = pinSets[item.type];
   return item.type === 'strip' ? [...pins, 'DOUT', 'V+', 'G−'] : pins;
+}
+
+function parseBusPin(key) {
+  if (!key || !key.includes(':')) return null;
+  const [id, pin] = key.split(':');
+  const item = component(id);
+  if (!item || item.type !== 'bus') return null;
+  const m = /^R(\d+)P(\d+)$/.exec(pin);
+  if (!m) return null;
+  const rail = Number(m[1]);
+  const hole = Number(m[2]);
+  if (rail >= (item.rails || 2) || hole >= (item.pins || 6)) return null;
+  return { id, rail, pin: hole };
 }
 
 function migrateWires() {
@@ -174,38 +197,256 @@ migrateWires();
 
 function sourceName(key) {
   if (ports.includes(key)) return key.replace('GPIO', '').replace('3V3', '3V');
+  const busInfo = parseBusPin(key);
+  if (busInfo) {
+    const base = settings.indexBase ?? 1;
+    return `${component(busInfo.id)?.name || busInfo.id} C${busInfo.rail + base}·P${busInfo.pin + base}`;
+  }
   const [id, pin] = key.split(':');
   return (component(id)?.name || id) + ' ' + pin;
 }
 const outputPins = { DOUT: 'DIN', 'V+': 'VCC', 'G−': 'GND' };
-function isSource(key) { return ports.includes(key) || key.split(':')[1] in outputPins; }
+function isStripOutput(key) { return Boolean(key && key.includes(':') && (key.split(':')[1] in outputPins)); }
+function isActiveSource(key) { return ports.includes(key) || isStripOutput(key); }
+function isComponentSink(key) {
+  if (!key || !key.includes(':') || parseBusPin(key) || isStripOutput(key)) return false;
+  const [id, pin] = key.split(':');
+  const item = component(id);
+  return Boolean(item && pinSets[item.type]?.includes(pin));
+}
+function sinkCategory(pinName) {
+  if (pinName === 'GND' || pinName === 'G−') return 'GND';
+  if (pinName === 'VCC' || pinName === 'V+') return 'VCC';
+  return 'GPIO';
+}
+function portMatchesCategory(port, cat) {
+  if (cat === 'GND') return port === 'GND';
+  if (cat === 'VCC') return port === '3V3' || port === '5V';
+  return port.startsWith('GPIO');
+}
+function colorForRootPort(port) {
+  if (port === 'GND') return '#20252b';
+  if (port === '3V3') return '#dc712b';
+  if (port === '5V') return '#dc3545';
+  if (port?.startsWith('GPIO')) {
+    return ['#347bc5', '#268358', '#cb9b00', '#8061b3', '#168b9e'][Math.max(0, ports.indexOf(port)) % 5];
+  }
+  return null;
+}
+
+/**
+ * Resuelve la red eléctrica conectada a `startKey` sobre `wiresMap` (incluyendo carriles de bus
+ * y cascadas de tiras LED). Devuelve `{ roots: Set<port>, categories: Set<'GND'|'VCC'|'GPIO'> }`.
+ */
+function traceNet(startKey, wiresMap = project.wires) {
+  const roots = new Set();
+  const categories = new Set();
+  if (!startKey) return { roots, categories };
+
+  const visited = new Set();
+  const queue = [startKey];
+  const addNode = (k) => {
+    if (k && !visited.has(k)) {
+      visited.add(k);
+      queue.push(k);
+    }
+  };
+
+  while (queue.length) {
+    const cur = queue.shift();
+    if (ports.includes(cur)) {
+      roots.add(cur);
+      categories.add(cur === 'GND' ? 'GND' : (cur === '3V3' || cur === '5V') ? 'VCC' : 'GPIO');
+      continue;
+    }
+
+    const busInfo = parseBusPin(cur);
+    if (busInfo) {
+      const busItem = component(busInfo.id);
+      const pinCount = busItem?.pins || 6;
+      for (let p = 0; p < pinCount; p++) {
+        const sibling = `${busInfo.id}:R${busInfo.rail}P${p}`;
+        addNode(sibling);
+      }
+      if (wiresMap[cur]) addNode(wiresMap[cur]);
+      for (const [t, s] of Object.entries(wiresMap)) {
+        if (s === cur) {
+          if (parseBusPin(t)) addNode(t);
+          else if (isComponentSink(t)) categories.add(sinkCategory(t.split(':')[1]));
+        }
+      }
+      continue;
+    }
+
+    if (isStripOutput(cur)) {
+      const [id, out] = cur.split(':');
+      categories.add(sinkCategory(out));
+      addNode(`${id}:${outputPins[out]}`);
+      for (const [t, s] of Object.entries(wiresMap)) {
+        if (s === cur && parseBusPin(t)) addNode(t);
+      }
+      continue;
+    }
+
+    if (isComponentSink(cur)) {
+      const [id, pin] = cur.split(':');
+      categories.add(sinkCategory(pin));
+      if (wiresMap[cur]) addNode(wiresMap[cur]);
+      if (component(id)?.type === 'strip') {
+        const matchOut = Object.entries(outputPins).find(([, inPin]) => inPin === pin)?.[0];
+        if (matchOut) {
+          for (const [t, s] of Object.entries(wiresMap)) {
+            if (s === `${id}:${matchOut}`) addNode(t);
+          }
+        }
+      }
+    }
+  }
+
+  return { roots, categories };
+}
+
+function resolvePinRoot(pinKey, wiresMap = project.wires) {
+  const { roots } = traceNet(pinKey, wiresMap);
+  return roots.size === 1 ? [...roots][0] : null;
+}
+
+function hasStripCascadeCycle(wiresMap) {
+  // Busca si alguna tira LED se alimenta directa o indirectamente (vía bus) de su propia salida
+  const strips = project.components.filter((c) => c.type === 'strip');
+  for (const s of strips) {
+    for (const [outPin, inPin] of Object.entries(outputPins)) {
+      // Desde la entrada `s.id:inPin`, seguir hacia la fuente sin cruzar internamente otras tiras salvo hacia arriba
+      const seenPins = new Set();
+      const stack = [wiresMap[`${s.id}:${inPin}`]].filter(Boolean);
+      while (stack.length) {
+        const k = stack.pop();
+        if (!k || seenPins.has(k) || ports.includes(k)) continue;
+        seenPins.add(k);
+        if (k === `${s.id}:${outPin}`) return true;
+        const b = parseBusPin(k);
+        if (b) {
+          const pinCount = component(b.id)?.pins || 6;
+          for (let p = 0; p < pinCount; p++) {
+            const sib = `${b.id}:R${b.rail}P${p}`;
+            if (!seenPins.has(sib)) stack.push(sib);
+            if (wiresMap[sib]) stack.push(wiresMap[sib]);
+          }
+          for (const [wt, ws] of Object.entries(wiresMap)) {
+            if (ws === k && parseBusPin(wt)) stack.push(wt);
+          }
+        } else if (isStripOutput(k)) {
+          const [upId, upOut] = k.split(':');
+          if (upId === s.id) return true;
+          const nextUp = wiresMap[`${upId}:${outputPins[upOut]}`];
+          if (nextUp) stack.push(nextUp);
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function isWireGraphValid(wiresMap) {
+  const busHoleUsage = new Map();
+  const bumpHole = (k) => {
+    busHoleUsage.set(k, (busHoleUsage.get(k) || 0) + 1);
+  };
+
+  for (const [target, source] of Object.entries(wiresMap)) {
+    if (!target || !source || target === source) return false;
+    const tBus = parseBusPin(target);
+    const sBus = parseBusPin(source);
+    if (tBus) bumpHole(target);
+    if (sBus) bumpHole(source);
+
+    if (isComponentSink(target)) {
+      const [tId, tPin] = target.split(':');
+      if (ports.includes(source)) {
+        if (!portMatchesCategory(source, sinkCategory(tPin))) return false;
+      } else if (isStripOutput(source)) {
+        const [sId, sOut] = source.split(':');
+        if (sId === tId || component(tId)?.type !== 'strip' || outputPins[sOut] !== tPin) return false;
+      } else if (!sBus) {
+        return false;
+      }
+    } else if (tBus) {
+      // Un agujero de bus puede recibir de puerto de placa, salida de tira o puente desde otro agujero de bus
+      if (!ports.includes(source) && !isStripOutput(source) && !sBus) return false;
+    } else {
+      return false;
+    }
+  }
+
+  // Como en una protoboard física: máximo 1 cable insertado por agujero individual del bus
+  for (const count of busHoleUsage.values()) {
+    if (count > 1) return false;
+  }
+
+  if (hasStripCascadeCycle(wiresMap)) return false;
+
+  // Comprobar coherencia eléctrica en cada cable/red (sin cortocircuitos ni mezcla VCC/GND/GPIO)
+  for (const target of Object.keys(wiresMap)) {
+    const { roots, categories } = traceNet(target, wiresMap);
+    if (roots.size > 1 || categories.size > 1) return false;
+    if (roots.size === 1 && categories.size === 1) {
+      const root = [...roots][0];
+      const cat = [...categories][0];
+      if (!portMatchesCategory(root, cat)) return false;
+    }
+  }
+
+  return true;
+}
+
+function buildCandidateWires(a, b, baseWires = project.wires) {
+  if (!a || !b || a === b) return null;
+  const next = { ...baseWires };
+  if (isComponentSink(a) && (isActiveSource(b) || parseBusPin(b))) {
+    next[a] = b;
+    return next;
+  }
+  if (isComponentSink(b) && (isActiveSource(a) || parseBusPin(a))) {
+    next[b] = a;
+    return next;
+  }
+  if (parseBusPin(a) && isActiveSource(b)) {
+    next[a] = b;
+    return next;
+  }
+  if (parseBusPin(b) && isActiveSource(a)) {
+    next[b] = a;
+    return next;
+  }
+  if (parseBusPin(a) && parseBusPin(b)) {
+    next[b] = a;
+    return next;
+  }
+  return null;
+}
 
 function selectSource(key) {
   if (controller) return;
   if (!selected || selected === key) {
     selected = selected === key ? null : key;
   } else {
-    let source = selected, target = key;
-    if (!isSource(source)) [source, target] = [target, source];
-    const [id, pin] = target.split(':');
-    const [, out] = source.split(':');
-    const compatible = ports.includes(source)
-      ? pin === 'GND' ? source === 'GND' : pin === 'VCC' ? ['3V3', '5V'].includes(source) : source.startsWith('GPIO')
-      : component(id)?.type === 'strip' && outputPins[out] === pin;
-    let valid = isSource(source) && !isSource(target) && compatible;
-    const seen = new Set([id]);
-    let cursor = source;
-    while (valid && cursor.includes(':')) {
-      const [parent, output] = cursor.split(':');
-      if (seen.has(parent)) { valid = false; break; }
-      seen.add(parent);
-      cursor = project.wires[parent + ':' + outputPins[output]] || '';
-    }
-    if (valid) {
+    const a = selected;
+    const b = key;
+    if (project.wires[a] === b) {
       halt();
-      if (project.wires[target] === source) delete project.wires[target];
-      else project.wires[target] = source;
+      delete project.wires[a];
       save();
+    } else if (project.wires[b] === a) {
+      halt();
+      delete project.wires[b];
+      save();
+    } else {
+      const candidate = buildCandidateWires(a, b, project.wires);
+      if (candidate && isWireGraphValid(candidate)) {
+        halt();
+        project.wires = candidate;
+        save();
+      }
     }
     selected = null;
   }
@@ -216,14 +457,8 @@ function connected(id) {
   const item = component(id);
   if (!item) return false;
   return pinSets[item.type].every((pin) => {
-    let source = project.wires[id + ':' + pin];
-    const seen = new Set();
-    while (source && !ports.includes(source) && !seen.has(source)) {
-      seen.add(source);
-      const [parent, output] = source.split(':');
-      source = project.wires[parent + ':' + outputPins[output]];
-    }
-    return ports.includes(source);
+    const root = resolvePinRoot(id + ':' + pin);
+    return Boolean(root && portMatchesCategory(root, sinkCategory(pin)));
   });
 }
 
@@ -262,26 +497,27 @@ board.onpointerdown = (e) => {
   };
 };
 
-function wireColor(id, source) {
-  const pin = id.split(':')[1];
-  if (pin === 'GND') return '#20252b';
-  if (pin === 'VCC') {
-    while (source?.includes(':')) source = project.wires[source.split(':')[0] + ':VCC'];
-    return source === '3V3' ? '#dc712b' : '#dc3545';
+function colorForNet(key, wiresMap = project.wires) {
+  const { roots, categories } = traceNet(key, wiresMap);
+  if (roots.size === 1) {
+    const c = colorForRootPort([...roots][0]);
+    if (c) return c;
   }
-  while (source?.includes(':')) source = project.wires[source.split(':')[0] + ':DIN'];
-  return ['#347bc5', '#268358', '#cb9b00', '#8061b3', '#168b9e'][Math.max(0, ports.indexOf(source)) % 5];
+  if (categories.has('GND')) return '#20252b';
+  if (categories.has('VCC')) return '#dc3545';
+  if (categories.has('GPIO')) return '#347bc5';
+  return '#64748b';
+}
+function wireColor(id) {
+  return colorForNet(id);
 }
 function wirePath(x1, y1, x2, y2) {
   const dx = Math.max(24, Math.abs(x2 - x1) * 0.4);
   return `M ${x1} ${y1} C ${x1 + (x2 >= x1 ? dx : -dx)} ${y1}, ${x2 + (x2 >= x1 ? -dx : dx)} ${y2}, ${x2} ${y2}`;
 }
 function previewColor(key) {
-  const pin = key.includes(':') ? key.split(':')[1] : key;
-  if (pin === 'GND' || pin === 'G−') return '#20252b';
-  if (key === '3V3') return '#dc712b';
-  if (key === '5V' || pin === 'VCC' || pin === 'V+') return '#dc3545';
-  return wireColor('preview:SIG', key);
+  if (ports.includes(key)) return colorForRootPort(key) || '#347bc5';
+  return colorForNet(key);
 }
 function clearWirePreview() {
   $('wire-preview')?.remove();
@@ -356,7 +592,29 @@ function drawWires() {
   }
   if (preview) lines.push(preview);
   $('wires').replaceChildren(...lines);
+  syncBusRailColors();
   syncWireSelectionClasses();
+}
+function syncBusRailColors() {
+  for (const item of project.components) {
+    if (item.type !== 'bus') continue;
+    const card = $('device-' + item.id);
+    if (!card) continue;
+    card.querySelectorAll('.bus-rail-line').forEach((lineEl) => {
+      const r = Number(lineEl.dataset.rail);
+      const { roots, categories } = traceNet(`${item.id}:R${r}P0`);
+      const poweredColor = roots.size === 1
+        ? colorForRootPort([...roots][0])
+        : categories.has('GND')
+          ? '#20252b'
+          : categories.has('VCC')
+            ? '#dc3545'
+            : null;
+      lineEl.classList.toggle('is-powered', Boolean(roots.size === 1 && poweredColor));
+      if (poweredColor) lineEl.style.setProperty('--rail-color', poweredColor);
+      else lineEl.style.removeProperty('--rail-color');
+    });
+  }
 }
 function renderWires() {
   $('schematic').classList.toggle('wiring', Boolean(selected));
@@ -405,6 +663,10 @@ function addComponent(type) {
   if (type === 'button') { entry.color = '#de4855'; entry.key = ''; }
   if (type === 'led') entry.color = '#e0473c';
   if (type === 'strip') entry.count = project.lastStripCount || 4;
+  if (type === 'bus') {
+    entry.rails = project.lastBusRails || 2;
+    entry.pins = project.lastBusPins || 6;
+  }
   if (type === 'screen') entry.resolution = '128x64';
   project.components.push(entry);
   selectedComponent = id;
@@ -568,19 +830,21 @@ async function loadSvgTemplates() {
 }
 
 function compatibleSourcesFor(target) {
-  const [id, pin] = target.split(':');
-  const list = ports.filter((p) => (
-    pin === 'GND' ? p === 'GND' : pin === 'VCC' ? ['3V3', '5V'].includes(p) : p.startsWith('GPIO')
-  ));
-  if (component(id)?.type === 'strip') {
-    for (const item of project.components) {
-      if (item.type !== 'strip' || item.id === id) continue;
-      for (const [out, matchPin] of Object.entries(outputPins)) {
-        if (matchPin === pin) list.push(`${item.id}:${out}`);
-      }
+  const currentSource = project.wires[target];
+  const baseWithoutCurrent = { ...project.wires };
+  delete baseWithoutCurrent[target];
+
+  const candidates = [...ports];
+  for (const item of project.components) {
+    if (item.type === 'strip') {
+      for (const out of Object.keys(outputPins)) candidates.push(`${item.id}:${out}`);
+    } else if (item.type === 'bus') {
+      for (const pin of terminals(item)) candidates.push(`${item.id}:${pin}`);
     }
   }
-  return list;
+  return candidates.filter((cand) => (
+    cand === currentSource || isWireGraphValid({ ...baseWithoutCurrent, [target]: cand })
+  ));
 }
 function createWireIcon(color) {
   const icon = createComponentIcon('wire', 'bar-wire');
@@ -588,8 +852,8 @@ function createWireIcon(color) {
   return icon;
 }
 
-const baseWidths = { esp32: 185, button: 84, led: 70, buzzer: 90, screen: 156, strip: 176 };
-const baseHeights = { esp32: 375, button: 84, led: 92, buzzer: 90, screen: 108, strip: 54 };
+const baseWidths = { esp32: 185, button: 84, led: 70, buzzer: 90, screen: 156, strip: 176, bus: 136 };
+const baseHeights = { esp32: 375, button: 84, led: 92, buzzer: 90, screen: 108, strip: 54, bus: 60 };
 function getBaseSize(svgEl, type) {
   if (svgCache.has(type)) {
     const raw = svgEl?.getAttribute('viewBox');
@@ -653,6 +917,8 @@ function selectBoard(active) {
   $('component-color-field').hidden = true;
   $('component-key-field').hidden = true;
   $('component-count-field').hidden = true;
+  $('component-rails-field').hidden = true;
+  $('component-pins-field').hidden = true;
   $('component-res-field').hidden = true;
   $('component-scale-field').hidden = false;
   $('wire-info').hidden = false;
@@ -687,6 +953,8 @@ function selectWire(target) {
   $('component-color-field').hidden = true;
   $('component-key-field').hidden = true;
   $('component-count-field').hidden = true;
+  $('component-rails-field').hidden = true;
+  $('component-pins-field').hidden = true;
   $('component-res-field').hidden = true;
   $('component-scale-field').hidden = true;
   $('wire-info').hidden = false;
@@ -727,6 +995,8 @@ function selectComponent(id) {
   $('component-color-field').hidden = !['button', 'led'].includes(item.type);
   $('component-key-field').hidden = item.type !== 'button';
   $('component-count-field').hidden = item.type !== 'strip';
+  $('component-rails-field').hidden = item.type !== 'bus';
+  $('component-pins-field').hidden = item.type !== 'bus';
   $('component-res-field').hidden = item.type !== 'screen';
   $('component-scale-field').hidden = false;
   $('wire-info').hidden = true;
@@ -736,6 +1006,8 @@ function selectComponent(id) {
   $('component-color').value = item.color || (item.type === 'button' ? '#de4855' : '#e0473c');
   $('component-key').value = formatKeyLabel(item.key || '');
   $('component-count').value = item.count || 4;
+  $('component-rails').value = item.rails || 2;
+  $('component-pins').value = item.pins || 6;
   $('component-res').value = item.resolution || '128x64';
   $('component-scale').value = Math.round((item.scale || 1) * 100);
 }
@@ -744,7 +1016,7 @@ function updateComponentName(card, item) {
   card.querySelector('.component-select').setAttribute('aria-label', 'Seleccionar ' + item.name);
   card.querySelector('.button-hit')?.setAttribute('aria-label', 'Pulsar ' + item.name);
   for (const pin of card.querySelectorAll('[data-source]')) {
-    pin.setAttribute('aria-label', item.name + ' ' + pin.dataset.source.split(':')[1]);
+    pin.setAttribute('aria-label', sourceName(pin.dataset.source));
   }
   const label = card.querySelector('.component-name');
   if (!label) return;
@@ -806,6 +1078,45 @@ $('component-count').addEventListener('change', (event) => {
   halt();
   item.count = input.valueAsNumber;
   project.lastStripCount = item.count;
+  save();
+  renderComponents();
+});
+function pruneOutOfBoundsBusWires(busItem) {
+  const validPins = new Set(terminals(busItem).map((p) => `${busItem.id}:${p}`));
+  for (const [t, s] of Object.entries(project.wires)) {
+    if ((t.startsWith(busItem.id + ':') && !validPins.has(t)) ||
+        (s.startsWith(busItem.id + ':') && !validPins.has(s))) {
+      delete project.wires[t];
+    }
+  }
+}
+$('component-rails').addEventListener('change', (event) => {
+  const item = component(selectedComponent);
+  const input = event.target;
+  if (!item || item.type !== 'bus' || !input.reportValidity()) {
+    if (item) input.value = item.rails || 2;
+    return;
+  }
+  if (input.valueAsNumber === (item.rails || 2)) return;
+  halt();
+  item.rails = input.valueAsNumber;
+  project.lastBusRails = item.rails;
+  pruneOutOfBoundsBusWires(item);
+  save();
+  renderComponents();
+});
+$('component-pins').addEventListener('change', (event) => {
+  const item = component(selectedComponent);
+  const input = event.target;
+  if (!item || item.type !== 'bus' || !input.reportValidity()) {
+    if (item) input.value = item.pins || 6;
+    return;
+  }
+  if (input.valueAsNumber === (item.pins || 6)) return;
+  halt();
+  item.pins = input.valueAsNumber;
+  project.lastBusPins = item.pins;
+  pruneOutOfBoundsBusWires(item);
   save();
   renderComponents();
 });
@@ -1023,6 +1334,49 @@ function renderComponents() {
           }));
         }
       }
+    } else if (item.type === 'bus') {
+      visual.id = 'output-' + item.id;
+      visual.classList.add('device-visual', 'bus-object');
+      const rails = item.rails || 2;
+      const pins = item.pins || 6;
+      const padX = 18;
+      const pinStepX = 20;
+      const topFirstRailY = 25;
+      const railStepY = 20;
+      const padBottom = 15;
+      const totalW = Math.max(76, padX * 2 + (pins - 1) * pinStepX);
+      const totalH = topFirstRailY + (rails - 1) * railStepY + padBottom;
+      visual.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+      visual.querySelector('#bus-shadow')?.setAttribute('width', String(totalW - 4));
+      visual.querySelector('#bus-shadow')?.setAttribute('height', String(totalH - 6));
+      visual.querySelector('#bus-body')?.setAttribute('width', String(totalW - 4));
+      visual.querySelector('#bus-body')?.setAttribute('height', String(totalH - 6));
+      const nameEl = visual.querySelector('.component-name');
+      if (nameEl) {
+        nameEl.setAttribute('x', String(totalW / 2));
+        nameEl.dataset.width = String(Math.max(40, totalW - 20));
+      }
+      const railsGroup = visual.querySelector('#bus-rails');
+      const pinsGroup = visual.querySelector('#bus-pins');
+      for (let r = 0; r < rails; r++) {
+        const cy = topFirstRailY + r * railStepY;
+        railsGroup?.append(svg('line', {
+          class: 'bus-rail-line',
+          'data-rail': r,
+          x1: padX,
+          y1: cy,
+          x2: padX + (pins - 1) * pinStepX,
+          y2: cy
+        }));
+        for (let p = 0; p < pins; p++) {
+          const cx = padX + p * pinStepX;
+          pinsGroup?.append(svg('g', {
+            id: `pin-R${r}P${p}`,
+            class: 'svg-pin bus-pin',
+            transform: `translate(${cx}, ${cy})`
+          }, svg('circle', { class: 'pin-hole', cx: 0, cy: 0, r: 5 })));
+        }
+      }
     }
 
     for (const pin of terminals(item)) {
@@ -1208,7 +1562,7 @@ $('demo').addEventListener('click', () => {
     key: name.toLowerCase(),
     color: '#de4855',
     x: 30 + i * 148,
-    y: 490
+    y: 500
   }));
   for (let i = 0; i < 3; i++) {
     project.components.push({
@@ -1222,13 +1576,18 @@ $('demo').addEventListener('click', () => {
   }
   project.components.push(
     { id: 'score', type: 'screen', name: 'Marcador', x: 445, y: 60 },
-    { id: 'pop', type: 'buzzer', name: 'Sonido', x: 445, y: 240 }
+    { id: 'pop', type: 'buzzer', name: 'Sonido', x: 445, y: 240 },
+    { id: 'gnd_bus', type: 'bus', rails: 2, pins: 6, name: 'Bus GND', x: 275, y: 405 }
   );
   project.wires = { score: 'GPIO3', pop: 'GPIO2', row0: 'GPIO4', row1: 'row0', row2: 'row1' };
   keys.forEach((_, i) => {
     project.wires['key' + i] = 'GPIO' + (5 + i);
   });
   migrateWires();
+  project.wires['gnd_bus:R0P0'] = 'GND';
+  keys.forEach((_, i) => {
+    project.wires['key' + i + ':GND'] = 'gnd_bus:R0P' + (i + 1);
+  });
   for (let i = 1; i < 3; i++) {
     project.wires['row' + i + ':VCC'] = 'row' + (i - 1) + ':V+';
     project.wires['row' + i + ':GND'] = 'row' + (i - 1) + ':G−';

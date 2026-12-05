@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Circuit Lab · Simulador ESP32</title>
-  <link rel="stylesheet" href="style.css?v=makecode2">
+  <link rel="stylesheet" href="style.css?v=makecode5">
   <script defer src="vendor/blockly.min.js"></script>
   <script defer src="vendor/blockly-es.js"></script>
-  <script defer src="blocks.js?v=makecode2"></script>
-  <script defer src="runtime.js?v=makecode2"></script>
-  <script defer src="app.js?v=makecode2"></script>
+  <script defer src="blocks.js?v=makecode5"></script>
+  <script defer src="runtime.js?v=makecode5"></script>
+  <script defer src="app.js?v=makecode5"></script>
 </head>
 <body>
   <header>
@@ -44,6 +44,7 @@
           <button data-add="strip" type="button" title="Añadir Tira LED" aria-label="Añadir Tira LED"><span class="tool-icon" aria-hidden="true"></span></button>
           <button data-add="buzzer" type="button" title="Añadir Buzzer" aria-label="Añadir Buzzer"><span class="tool-icon" aria-hidden="true"></span></button>
           <button data-add="screen" type="button" title="Añadir Pantalla" aria-label="Añadir Pantalla"><span class="tool-icon" aria-hidden="true"></span></button>
+          <button data-add="bus" type="button" title="Añadir Bus eléctrico" aria-label="Añadir Bus eléctrico"><span class="tool-icon" aria-hidden="true"></span></button>
         </div>
 
         <div id="component-settings" class="component-settings" role="group" aria-label="Configuración de la selección" hidden>
@@ -52,6 +53,8 @@
           <label id="component-color-field" hidden>Color <input id="component-color" type="color"></label>
           <label id="component-key-field" hidden>Tecla <input id="component-key" type="text" placeholder="Ninguna" readonly title="Pulsa una tecla para asociarla (Retroceso para borrar)"></label>
           <label id="component-count-field" hidden>LEDs <input id="component-count" type="number" min="1" max="256" required></label>
+          <label id="component-rails-field" hidden>Carriles <input id="component-rails" type="number" min="1" max="8" required></label>
+          <label id="component-pins-field" hidden>Pines <input id="component-pins" type="number" min="2" max="24" required></label>
           <label id="component-res-field" hidden>Resolución <select id="component-res"><option value="128x64">128 × 64</option><option value="128x32">128 × 32</option></select></label>
           <label id="component-scale-field" hidden>Tamaño <input id="component-scale" type="number" min="40" max="300" step="10" required>%</label>
           <span id="wire-info" class="wire-info" hidden></span>

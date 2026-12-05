@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 64">
+  <rect id="bus-shadow" x="2" y="5" width="152" height="57" rx="5" fill="#cbd5e1"/>
+  <rect id="bus-body" x="2" y="2" width="152" height="57" rx="5" fill="#f6f5ef" stroke="#b8c4d4" stroke-width="1.5"/>
+  <g id="bus-rails"></g>
+  <g id="bus-pins"></g>
+  <text class="component-name" x="78" y="13" data-width="124" text-anchor="middle"></text>
+</svg>

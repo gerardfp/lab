@@ -106,7 +106,7 @@ header{min-height:40px;padding:4px 10px;gap:6px}.brand{gap:7px}.brand strong{fon
   color: #243348;
 }
 #component-name { width: 10em; }
-#component-count { width: 5em; }
+#component-count, #component-rails, #component-pins { width: 4.5em; }
 #delete-component { margin-left: auto; color: #922f3c; }
 #delete-component:hover { background: #fff1f2; border-color: #d7a3a9; }
 
@@ -117,6 +117,10 @@ header{min-height:40px;padding:4px 10px;gap:6px}.brand{gap:7px}.brand strong{fon
   pointer-events: none;
 }
 .led-svg .component-name { font-size: 8px; }
+.bus-svg .component-name { fill: #3b4b61; }
+.device-card.device-bus { z-index: auto; }
+.bus-rail-line { stroke: var(--rail-color, #b8c4d4); stroke-width: 2.6; stroke-linecap: round; opacity: 0.65; transition: stroke 0.15s, opacity 0.15s; }
+.bus-rail-line.is-powered { opacity: 0.92; }
 .device-card .buzzer-object { width: 90px; height: 90px; }
 .component-svg { border-radius: 5px; }
 .device-card:has(.component-select:focus-visible) .component-svg {
@@ -139,7 +143,7 @@ header{min-height:40px;padding:4px 10px;gap:6px}.brand{gap:7px}.brand strong{fon
 .wire-info{font-weight:600;color:#243348}
 #wire-source-select{border:1px solid #ccd6e5;border-radius:5px;padding:3px 7px;background:#fff;color:#243348}
 #wires .wire-group.is-selected .wire-path{stroke-width:6;filter:drop-shadow(0 0 4px var(--wire))}
-#schematic.wiring .board-svg>:not(.svg-pin):not(#board-left-pins):not(#board-right-pins),#schematic.wiring .device-name,#schematic.wiring .remove-component,#schematic.wiring #wires .wire-group,#schematic.wiring .component-svg>:not(.svg-pin):not(#strip-inputs):not(#strip-outputs){opacity:.22;transition:opacity .12s}
+#schematic.wiring .board-svg>:not(.svg-pin):not(#board-left-pins):not(#board-right-pins),#schematic.wiring .device-name,#schematic.wiring .remove-component,#schematic.wiring #wires .wire-group,#schematic.wiring .component-svg>:not(.svg-pin):not(#strip-inputs):not(#strip-outputs):not(#bus-pins){opacity:.22;transition:opacity .12s}
 #schematic.has-selection:not(.wiring) .c3-board:not(.is-selected),#schematic.has-selection:not(.wiring) .device-card:not(.is-selected),#schematic.has-selection:not(.wiring) #wires .wire-group:not(.is-selected):not(.is-connected){opacity:.22;transition:opacity .12s}
 #component-scale{width:4.5em}
 .device-card{width:max-content;height:max-content;min-height:0}
