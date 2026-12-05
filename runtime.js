@@ -1342,9 +1342,9 @@
         controls: true,
         wheel: true,
         startScale: 0.88,
-        maxScale: 2.0,
-        minScale: 0.45,
-        scaleSpeed: 1.12
+        maxScale: 2.5,
+        minScale: 0.4,
+        scaleSpeed: 1.15
       },
       grid: {
         spacing: 22,
@@ -1353,6 +1353,39 @@
         snap: true
       }
     });
+
+    // Hacer que cada paso de Ctrl/Cmd + rueda equivalga exactamente a 1 clic en +/-
+    let pinchAccum = 0;
+    let pinchResetTimer = null;
+    containerEl.addEventListener('wheel', (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.deltaY) return;
+      let steps = 0;
+      if (e.deltaMode !== 0 || Math.abs(e.deltaY) >= 40) {
+        pinchAccum = 0;
+        steps = e.deltaY < 0 ? 1 : -1;
+      } else {
+        pinchAccum += e.deltaY;
+        clearTimeout(pinchResetTimer);
+        pinchResetTimer = setTimeout(() => { pinchAccum = 0; }, 160);
+        while (Math.abs(pinchAccum) >= 40) {
+          const dir = pinchAccum < 0 ? 1 : -1;
+          steps += dir;
+          pinchAccum += dir * 40;
+        }
+      }
+      if (!steps || e.target.closest('.blocklyToolboxDiv')) return;
+      const svgEl = workspace.getParentSvg?.();
+      const ctm = workspace.getInverseScreenCTM?.();
+      if (svgEl && ctm && Blockly.browserEvents?.mouseToSvg) {
+        const pt = Blockly.browserEvents.mouseToSvg(e, svgEl, ctm);
+        workspace.zoom(pt.x, pt.y, steps);
+      } else {
+        workspace.zoomCenter(steps);
+      }
+    }, { passive: false, capture: true });
 
     const runtime = new CircuitRuntime(workspace, host);
 

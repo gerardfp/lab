@@ -41,9 +41,13 @@ header{min-height:40px;padding:4px 10px;gap:6px}.brand{gap:7px}.brand strong{fon
 .circuit-scroll.panning,.blocks-viewport.panning{cursor:grabbing;user-select:none}
 .canvas{display:flex;flex-direction:column;overflow:hidden;padding:12px 14px}
 .blocks-viewport{position:relative;flex:1;min-height:280px;overflow:hidden;cursor:grab;touch-action:none;border-radius:8px}
-.zoom-controls{position:absolute;right:10px;bottom:10px;z-index:10;display:flex;align-items:center;gap:2px;background:#ffffffeb;border:1px solid #d4dde9;border-radius:8px;padding:3px;box-shadow:0 2px 8px #1e293b14;backdrop-filter:blur(4px)}
-.zoom-controls button{border:0;background:transparent;color:#33435a;font:650 12px system-ui,sans-serif;padding:4px 7px;border-radius:5px;cursor:pointer;min-width:26px}
-.zoom-controls button:hover{background:#eef2f8}
+.zoom-controls{position:absolute;right:20px;bottom:20px;z-index:10;display:flex;flex-direction:column;align-items:center}
+.zoom-controls .zoom-btn{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:url('vendor/media/sprites.png') no-repeat;background-size:96px 124px;opacity:.4;cursor:pointer}
+.zoom-controls .zoom-btn:hover{opacity:.6}
+.zoom-controls .zoom-btn:active{opacity:.8}
+.zoom-controls .zoom-reset{background-position:0 -92px;margin-bottom:11px}
+.zoom-controls .zoom-in{background-position:-32px -92px;margin-bottom:2px}
+.zoom-controls .zoom-out{background-position:-64px -92px}
 .stage{display:flex;flex-direction:column;align-self:stretch}
 .circuit-scroll{flex:1;min-height:380px;height:auto;border-bottom:0;background:radial-gradient(#cdd6e2 1px,transparent 1px) #f7f9fc;background-size:18px 18px}
 #schematic{background:transparent}

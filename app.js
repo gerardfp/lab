@@ -1354,23 +1354,34 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
 }
 
 // ==================== PAN/ZOOM DEL CIRCUITO Y DIVISOR ====================
-function createPanZoom(viewport, content, { ignoreSelector = '', minZoom = 0.4, maxZoom = 2.5, syncGrid = false, enabled = () => true } = {}) {
+function createPanZoom(viewport, content, { ignoreSelector = '', minZoom = 0.4, maxZoom = 2.5, scaleSpeed = 1.15, syncGrid = false, enabled = () => true } = {}) {
   const state = { x: 0, y: 0, zoom: 1 };
   const controls = document.createElement('div');
   controls.className = 'zoom-controls';
-  const zoomOut = button('−', () => { if (enabled()) zoomAroundCenter(state.zoom / 1.15); });
-  const zoomReset = button('100%', () => { if (!enabled()) return; state.x = 0; state.y = 0; state.zoom = 1; apply(); });
-  const zoomIn = button('+', () => { if (enabled()) zoomAroundCenter(state.zoom * 1.15); });
-  zoomOut.title = 'Alejar';
+  const zoomReset = button('', () => {
+    if (!enabled()) return;
+    state.x = 0;
+    state.y = 0;
+    state.zoom = 1;
+    apply();
+  });
+  const zoomIn = button('', () => { if (enabled()) zoomAroundCenter(state.zoom * scaleSpeed); });
+  const zoomOut = button('', () => { if (enabled()) zoomAroundCenter(state.zoom / scaleSpeed); });
+  zoomReset.className = 'zoom-btn zoom-reset';
+  zoomIn.className = 'zoom-btn zoom-in';
+  zoomOut.className = 'zoom-btn zoom-out';
   zoomReset.title = 'Restablecer vista';
+  zoomReset.setAttribute('aria-label', 'Restablecer vista');
   zoomIn.title = 'Acercar';
-  controls.append(zoomOut, zoomReset, zoomIn);
+  zoomIn.setAttribute('aria-label', 'Acercar');
+  zoomOut.title = 'Alejar';
+  zoomOut.setAttribute('aria-label', 'Alejar');
+  controls.append(zoomReset, zoomIn, zoomOut);
   viewport.append(controls);
 
   function apply() {
     content.style.transformOrigin = '0 0';
     content.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.zoom})`;
-    zoomReset.textContent = Math.round(state.zoom * 100) + '%';
     if (syncGrid) {
       const step = 18 * state.zoom;
       viewport.style.backgroundPosition = `${state.x}px ${state.y}px`;
@@ -1390,12 +1401,38 @@ function createPanZoom(viewport, content, { ignoreSelector = '', minZoom = 0.4, 
     zoomAt(nextZoom, rect.width / 2, rect.height / 2);
   }
 
+  let pinchAccum = 0;
+  let pinchResetTimer = null;
   viewport.addEventListener('wheel', (e) => {
     if (!enabled()) return;
     e.preventDefault();
-    const rect = viewport.getBoundingClientRect();
-    const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
-    zoomAt(state.zoom * factor, e.clientX - rect.left, e.clientY - rect.top);
+    if (e.ctrlKey || e.metaKey) {
+      if (!e.deltaY) return;
+      let steps = 0;
+      if (e.deltaMode !== 0 || Math.abs(e.deltaY) >= 40) {
+        pinchAccum = 0;
+        steps = e.deltaY < 0 ? 1 : -1;
+      } else {
+        pinchAccum += e.deltaY;
+        clearTimeout(pinchResetTimer);
+        pinchResetTimer = setTimeout(() => { pinchAccum = 0; }, 160);
+        while (Math.abs(pinchAccum) >= 40) {
+          const dir = pinchAccum < 0 ? 1 : -1;
+          steps += dir;
+          pinchAccum += dir * 40;
+        }
+      }
+      if (!steps) return;
+      const rect = viewport.getBoundingClientRect();
+      zoomAt(state.zoom * Math.pow(scaleSpeed, steps), e.clientX - rect.left, e.clientY - rect.top);
+    } else {
+      const mult = e.deltaMode === 1 ? 40 : 1;
+      const dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * mult;
+      const dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * mult;
+      state.x -= dx;
+      state.y -= dy;
+      apply();
+    }
   }, { passive: false });
 
   viewport.addEventListener('pointerdown', (e) => {
