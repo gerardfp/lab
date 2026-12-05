@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Circuit Lab · Simulador ESP32</title><link rel="stylesheet" href="style.css?v=trace5"><script defer src="app.js?v=trace5"></script></head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">⌘</span><div><strong>Circuit Lab</strong><small>SIMULADOR ESP32</small></div></div><div class="toolbar"><span id="run-state">Simulación lista</span><button id="demo" class="quiet">Cargar ejemplo</button><button id="run" class="primary">▶ Ejecutar</button><button id="stop" class="quiet" disabled>■ Detener</button></div></header>
+<main><div class="workspace">
+<section class="panel stage">
+<div class="component-toolbox" id="component-toolbox"><button data-add="button">＋ Botón</button><button data-add="strip">＋ Tira LED</button><label>LEDs <input id="strip-size" type="number" min="1" max="256" value="8" required></label><button data-add="buzzer">＋ Buzzer</button><button data-add="screen">＋ Pantalla</button></div>
+<div class="circuit-scroll"><div id="schematic"><div id="wires" aria-hidden="true"></div><div class="board c3-board"><div class="usb"></div><div class="board-controls"><span>BOOT</span><i></i><i></i><span>RESET</span></div><div class="chip"><small>ESPRESSIF</small><strong>ESP32</strong></div><strong class="c3-label">C3</strong><div id="ports"></div></div><div id="parts"></div></div></div>
+
+</section>
+<section class="panel programming"><div class="editor"><aside><div id="palette"></div></aside><div class="canvas" id="canvas"><div class="events"><label for="event">Editar evento</label><select id="event"></select></div><div id="blocks"></div></div></div></section>
+</div></main></body></html>
