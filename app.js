@@ -8,23 +8,44 @@ const svg = (tag, attrs = {}, ...children) => {
   return node;
 };
 
-const pinColumns = [
-  ['GPIO5', 'GPIO6', 'GPIO7', 'GPIO8', 'GPIO9', 'GPIO10', 'GPIO20', 'GPIO21'],
-  ['5V', 'GND', '3V3', 'GPIO4', 'GPIO3', 'GPIO2', 'GPIO1', 'GPIO0']
-];
-const ports = pinColumns.flat();
+const BOARDS = {
+  esp32: {
+    id: 'esp32',
+    name: 'ESP32-C3',
+    subtitle: 'SIMULADOR ESP32',
+    title: 'Circuit Lab · Simulador ESP32',
+    pins: [
+      'GPIO5', 'GPIO6', 'GPIO7', 'GPIO8', 'GPIO9', 'GPIO10', 'GPIO20', 'GPIO21',
+      '5V', 'GND', '3V3', 'GPIO4', 'GPIO3', 'GPIO2', 'GPIO1', 'GPIO0'
+    ]
+  },
+  rp2040: {
+    id: 'rp2040',
+    name: 'RP2040-Zero',
+    subtitle: 'SIMULADOR RP2040-ZERO',
+    title: 'Circuit Lab · Simulador RP2040-Zero',
+    pins: [
+      '5V', 'GND', '3V3',
+      'GPIO0', 'GPIO1', 'GPIO2', 'GPIO3', 'GPIO4', 'GPIO5', 'GPIO6', 'GPIO7', 'GPIO8',
+      'GPIO9', 'GPIO10', 'GPIO11', 'GPIO12', 'GPIO13',
+      'GPIO14', 'GPIO15', 'GPIO26', 'GPIO27', 'GPIO28', 'GPIO29'
+    ]
+  }
+};
+let ports = BOARDS.esp32.pins;
 const deviceTypes = { button: 'Botón', led: 'LED', strip: 'Tira LED', buzzer: 'Buzzer', screen: 'Pantalla', bus: 'Bus' };
 
 // ==================== CONFIGURACIÓN GLOBAL ====================
 const SETTINGS_KEY = 'circuit-lab-settings-v1';
-const defaultSettings = () => ({ indexBase: 1, disabledBlocks: [] });
+const defaultSettings = () => ({ indexBase: 1, disabledBlocks: [], defaultBoard: 'esp32' });
 let settings = defaultSettings();
 try {
   const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
   if (savedSettings && (savedSettings.indexBase === 0 || savedSettings.indexBase === 1)) {
     settings = {
       indexBase: savedSettings.indexBase,
-      disabledBlocks: Array.isArray(savedSettings.disabledBlocks) ? savedSettings.disabledBlocks : []
+      disabledBlocks: Array.isArray(savedSettings.disabledBlocks) ? savedSettings.disabledBlocks : [],
+      defaultBoard: BOARDS[savedSettings.defaultBoard] ? savedSettings.defaultBoard : 'esp32'
     };
   }
 } catch {}
@@ -37,6 +58,7 @@ function saveSettings() {
 
 // ==================== PROYECTO Y ALMACENAMIENTO ====================
 const empty = () => ({
+  boardType: settings.defaultBoard || 'esp32',
   components: [],
   wires: {},
   blocklyState: window.CircuitBlockEngine.createStarterWorkspaceState(),
@@ -108,6 +130,7 @@ try {
   const saved = JSON.parse(localStorage.getItem('circuit-lab-v2'));
   if (saved?.components) {
     project = saved;
+    if (!BOARDS[project.boardType]) project.boardType = 'esp32';
     if (!project.blocklyState) {
       project.blocklyState = saved.game
         ? window.CircuitBlockEngine.createGrandPianoWorkspaceState(settings.indexBase)
@@ -116,6 +139,17 @@ try {
     delete project.program;
   }
 } catch {}
+
+function currentBoardId() {
+  return BOARDS[project?.boardType] ? project.boardType : 'esp32';
+}
+function currentBoard() {
+  return BOARDS[currentBoardId()];
+}
+function syncActiveBoardPorts() {
+  ports = currentBoard().pins;
+}
+syncActiveBoardPorts();
 
 let selected = null;
 let selectedComponent = null;
@@ -196,7 +230,11 @@ function migrateWires() {
 migrateWires();
 
 function sourceName(key) {
-  if (ports.includes(key)) return key.replace('GPIO', '').replace('3V3', '3V');
+  if (ports.includes(key)) {
+    return currentBoardId() === 'rp2040'
+      ? key.replace('GPIO', '')
+      : key.replace('GPIO', '').replace('3V3', '3V');
+  }
   const busInfo = parseBusPin(key);
   if (busInfo) {
     const base = settings.indexBase ?? 1;
@@ -229,7 +267,9 @@ function colorForRootPort(port) {
   if (port === '3V3') return '#dc712b';
   if (port === '5V') return '#dc3545';
   if (port?.startsWith('GPIO')) {
-    return ['#347bc5', '#268358', '#cb9b00', '#8061b3', '#168b9e'][Math.max(0, ports.indexOf(port)) % 5];
+    const num = Number.parseInt(port.slice(4), 10);
+    const idx = Number.isFinite(num) ? num : Math.max(0, ports.indexOf(port));
+    return ['#347bc5', '#268358', '#cb9b00', '#8061b3', '#168b9e'][idx % 5];
   }
   return null;
 }
@@ -770,12 +810,26 @@ function applyBoardScale() {
   const svgEl = board.querySelector('.board-svg');
   if (!svgEl) return;
   const scale = project.boardScale || 1;
-  const { w, h } = getBaseSize(svgEl, 'esp32');
+  const { w, h } = getBaseSize(svgEl, currentBoardId());
   svgEl.style.width = Math.round(w * scale * 10) / 10 + 'px';
   svgEl.style.height = Math.round(h * scale * 10) / 10 + 'px';
 }
+function syncBoardControls() {
+  const id = currentBoardId();
+  const boardDef = BOARDS[id];
+  if ($('toolbox-board-select')) $('toolbox-board-select').value = id;
+  if ($('board-type')) $('board-type').value = id;
+  if ($('toolbox-board-icon')) {
+    $('toolbox-board-icon').replaceChildren(createComponentIcon(id, 'toolbox-board'));
+  }
+  if ($('brand-subtitle')) $('brand-subtitle').textContent = boardDef.subtitle;
+  document.title = boardDef.title;
+}
 function renderBoard() {
-  const boardSvg = cloneComponentSvg('esp32', 'board');
+  const boardDef = currentBoard();
+  syncActiveBoardPorts();
+  board.dataset.board = boardDef.id;
+  const boardSvg = cloneComponentSvg(boardDef.id, 'board');
   boardSvg.classList.add('board-svg');
   for (const pin of ports) {
     const pinEl = boardSvg.querySelector('#' + CSS.escape('pin-' + pin));
@@ -793,7 +847,7 @@ function renderBoard() {
   }
   const handle = createResizeHandle(
     boardSvg,
-    'esp32',
+    boardDef.id,
     () => project.boardScale || 1,
     (nextScale) => {
       project.boardScale = nextScale;
@@ -804,6 +858,68 @@ function renderBoard() {
   board.replaceChildren(boardSvg, handle);
   applyBoardScale();
   board.classList.toggle('is-selected', selectedBoard);
+  syncBoardControls();
+}
+
+const PREFERRED_PIN_REMAP = {
+  esp32_to_rp2040: { GPIO20: 'GPIO15', GPIO21: 'GPIO14' },
+  rp2040_to_esp32: { GPIO15: 'GPIO20', GPIO14: 'GPIO21' }
+};
+
+function remapWiresForBoard(prevBoardId, nextBoardId) {
+  const nextPorts = BOARDS[nextBoardId].pins;
+  const nextPortSet = new Set(nextPorts);
+  const usedGpios = new Set();
+  for (const source of Object.values(project.wires)) {
+    if (nextPortSet.has(source) && source.startsWith('GPIO')) {
+      usedGpios.add(source);
+    }
+  }
+
+  const prefMap = PREFERRED_PIN_REMAP[`${prevBoardId}_to_${nextBoardId}`] || {};
+  const assigned = new Map();
+
+  for (const [target, source] of Object.entries(project.wires)) {
+    if (!source || source.includes(':') || nextPortSet.has(source)) continue;
+    if (!source.startsWith('GPIO')) {
+      delete project.wires[target];
+      continue;
+    }
+    if (!assigned.has(source)) {
+      const pref = prefMap[source];
+      const replacement = (pref && nextPortSet.has(pref) && !usedGpios.has(pref))
+        ? pref
+        : nextPorts.find((p) => p.startsWith('GPIO') && !usedGpios.has(p)) || null;
+      assigned.set(source, replacement);
+      if (replacement) usedGpios.add(replacement);
+    }
+    const mapped = assigned.get(source);
+    if (mapped) project.wires[target] = mapped;
+    else delete project.wires[target];
+  }
+}
+
+function setBoardType(nextType) {
+  if (!BOARDS[nextType] || controller) return;
+  const prevType = currentBoardId();
+  if (nextType === prevType) {
+    syncBoardControls();
+    return;
+  }
+  halt();
+  selected = null;
+  clearWirePreview();
+  remapWiresForBoard(prevType, nextType);
+  project.boardType = nextType;
+  settings.defaultBoard = nextType;
+  saveSettings();
+  syncActiveBoardPorts();
+  renderBoard();
+  fitCanvas();
+  renderWires();
+  if (selectedBoard) selectBoard(true);
+  else if (selectedWire) selectWire(selectedWire);
+  save();
 }
 
 async function fetchSvgInto(url, cache, key) {
@@ -816,11 +932,12 @@ async function fetchSvgInto(url, cache, key) {
   } catch {}
 }
 async function loadSvgTemplates() {
-  const compTypes = ['esp32', ...Object.keys(deviceTypes)];
-  const iconTypes = ['esp32', 'wire', ...Object.keys(deviceTypes)];
+  const boardTypes = Object.keys(BOARDS);
+  const compTypes = [...boardTypes, ...Object.keys(deviceTypes)];
+  const iconTypes = [...boardTypes, 'wire', ...Object.keys(deviceTypes)];
   await Promise.all([
-    ...compTypes.map((type) => fetchSvgInto(`components/${type}.svg?v=4`, svgCache, type)),
-    ...iconTypes.map((type) => fetchSvgInto(`icons/${type}.svg?v=1`, iconCache, type))
+    ...compTypes.map((type) => fetchSvgInto(`components/${type}.svg?v=5`, svgCache, type)),
+    ...iconTypes.map((type) => fetchSvgInto(`icons/${type}.svg?v=2`, iconCache, type))
   ]);
   renderBoard();
   renderToolboxIcons();
@@ -852,8 +969,8 @@ function createWireIcon(color) {
   return icon;
 }
 
-const baseWidths = { esp32: 185, button: 84, led: 70, buzzer: 90, screen: 156, strip: 176, bus: 136 };
-const baseHeights = { esp32: 375, button: 84, led: 92, buzzer: 90, screen: 108, strip: 54, bus: 60 };
+const baseWidths = { esp32: 185, rp2040: 185, button: 84, led: 70, buzzer: 90, screen: 156, strip: 176, bus: 136 };
+const baseHeights = { esp32: 375, rp2040: 392, button: 84, led: 92, buzzer: 90, screen: 108, strip: 54, bus: 60 };
 function getBaseSize(svgEl, type) {
   if (svgCache.has(type)) {
     const raw = svgEl?.getAttribute('viewBox');
@@ -912,7 +1029,9 @@ function selectBoard(active) {
     return;
   }
   $('component-settings').hidden = false;
-  $('selection-icon').replaceChildren(createComponentIcon('esp32', 'bar-board'));
+  $('selection-icon').replaceChildren(createComponentIcon(currentBoardId(), 'bar-board'));
+  $('board-type-field').hidden = false;
+  $('board-type').value = currentBoardId();
   $('component-name-field').hidden = true;
   $('component-color-field').hidden = true;
   $('component-key-field').hidden = true;
@@ -921,8 +1040,7 @@ function selectBoard(active) {
   $('component-pins-field').hidden = true;
   $('component-res-field').hidden = true;
   $('component-scale-field').hidden = false;
-  $('wire-info').hidden = false;
-  $('wire-info').textContent = 'Placa ESP32-C3';
+  $('wire-info').hidden = true;
   $('wire-source-field').hidden = true;
   $('delete-component').hidden = true;
   $('component-scale').value = Math.round((project.boardScale || 1) * 100);
@@ -949,6 +1067,7 @@ function selectWire(target) {
   }
   $('component-settings').hidden = false;
   $('selection-icon').replaceChildren(createWireIcon(wireColor(selectedWire, source)));
+  $('board-type-field').hidden = true;
   $('component-name-field').hidden = true;
   $('component-color-field').hidden = true;
   $('component-key-field').hidden = true;
@@ -991,6 +1110,7 @@ function selectComponent(id) {
   }
   $('component-settings').hidden = false;
   $('selection-icon').replaceChildren(createComponentIcon(item.type, 'bar-' + item.id));
+  $('board-type-field').hidden = true;
   $('component-name-field').hidden = false;
   $('component-color-field').hidden = !['button', 'led'].includes(item.type);
   $('component-key-field').hidden = item.type !== 'button';
@@ -1127,6 +1247,8 @@ $('component-res').addEventListener('change', (event) => {
   save();
   renderComponents();
 });
+$('toolbox-board-select')?.addEventListener('change', (event) => setBoardType(event.target.value));
+$('board-type')?.addEventListener('change', (event) => setBoardType(event.target.value));
 $('component-scale').addEventListener('change', (event) => {
   const item = component(selectedComponent);
   const input = event.target;
@@ -1465,6 +1587,8 @@ function updateRunState(running) {
   $('run-state').textContent = running ? 'Simulación en marcha' : 'Simulación lista';
   $('circuit-viewport')?.classList.toggle('is-running', running);
   document.querySelectorAll('#component-toolbox button[data-add]').forEach((b) => { b.disabled = running; });
+  if ($('toolbox-board-select')) $('toolbox-board-select').disabled = running;
+  if ($('board-type')) $('board-type').disabled = running;
   if (running) {
     selected = null;
     clearWirePreview();
@@ -1552,7 +1676,10 @@ document.addEventListener('keyup', (e) => {
 $('demo').addEventListener('click', () => {
   if (project.components.length && !window.confirm('¿Sustituir el circuito y los bloques actuales por el ejemplo Grand Piano?')) return;
   halt();
+  const activeBoard = currentBoardId();
   project = empty();
+  project.boardType = activeBoard;
+  syncActiveBoardPorts();
   project.game = true;
   const keys = ['A', 'S', 'D', 'F'];
   project.components = keys.map((name, i) => ({
